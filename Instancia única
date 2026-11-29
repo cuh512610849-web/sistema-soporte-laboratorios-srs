@@ -1,0 +1,573 @@
+package tienda;
+
+import java.util.List;
+import java.util.Scanner;
+
+/** Interfaz de consola de la tienda de videojuegos. */
+public final class AplicacionTienda {
+    private final Scanner entrada;
+    private final CatalogoVideojuegos catalogo;
+
+    public AplicacionTienda(Scanner entrada, CatalogoVideojuegos catalogo) {
+        this.entrada = entrada;
+        this.catalogo = catalogo;
+    }
+
+    public static void main(String[] argumentos) {
+        // Tanto la aplicación como sus opciones acceden al mismo Singleton.
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        AplicacionTienda aplicacion = new AplicacionTienda(
+                new Scanner(System.in), new CatalogoVideojuegos());
+        aplicacion.iniciar(configuracion);
+    }
+
+    public void iniciar(ConfiguracionTienda configuracion) {
+        boolean continuar = true;
+        while (continuar) {
+            mostrarMenuPrincipal(configuracion);
+            String opcion = leerLinea();
+            if (opcion == null) {
+                break;
+            }
+            switch (opcion.trim()) {
+                case "1" -> mostrarCatalogo(configuracion);
+                case "2" -> compararPrecios(configuracion);
+                case "3" -> mostrarMenuConfiguracion(configuracion);
+                case "0" -> continuar = false;
+                default -> System.out.println("Opción no válida. Inténtalo de nuevo.");
+            }
+        }
+        System.out.println("¡Gracias por visitar la tienda!");
+    }
+
+    private void mostrarMenuPrincipal(ConfiguracionTienda configuracion) {
+        System.out.println("\n=== " + configuracion.obtenerNombreTienda() + " ===");
+        System.out.println("1. Consultar catálogo");
+        System.out.println("2. Comparar precios de un videojuego");
+        System.out.println("3. Configuración de la tienda");
+        System.out.println("0. Salir");
+        System.out.print("Elige una opción: ");
+    }
+
+    private void mostrarCatalogo(ConfiguracionTienda configuracion) {
+        List<Videojuego> ofertas = catalogo.listarVideojuegos(configuracion);
+        String preferencia = configuracion.obtenerPlataformaPreferida();
+        if (!preferencia.isBlank()) {
+            System.out.println("\nCatálogo filtrado por plataforma: " + preferencia);
+        } else {
+            System.out.println("\nCatálogo completo:");
+        }
+        if (ofertas.isEmpty()) {
+            System.out.println("No hay ofertas para esa plataforma.");
+        } else {
+            ofertas.forEach(juego -> imprimirOferta(juego, configuracion));
+        }
+        pausar();
+    }
+
+    private void compararPrecios(ConfiguracionTienda configuracion) {
+        System.out.print("\nNombre exacto del videojuego: ");
+        String nombre = leerLinea();
+        if (nombre == null) {
+            return;
+        }
+        System.out.print("Plataforma (PC, PlayBox o Switch): ");
+        String plataforma = leerLinea();
+        if (plataforma == null) {
+            return;
+        }
+
+        List<Videojuego> ofertas = catalogo.buscarOfertas(nombre, plataforma);
+        if (ofertas.isEmpty()) {
+            System.out.println("No se encontraron ofertas para ese videojuego y plataforma.");
+        } else {
+            System.out.println("\nOfertas ordenadas de menor a mayor:");
+            ofertas.forEach(juego -> imprimirOferta(juego, configuracion));
+            Videojuego masBarato = ofertas.get(0);
+            System.out.println("Mejor precio: " + masBarato.obtenerTiendaVirtual()
+                    + " (" + formatearPrecio(masBarato.obtenerPrecio(), configuracion)
+                    + " antes de impuestos).");
+        }
+        pausar();
+    }
+
+    private void mostrarMenuConfiguracion(ConfiguracionTienda configuracion) {
+        boolean regresar = false;
+        while (!regresar) {
+            System.out.println("\n=== Configuración de la tienda ===");
+            System.out.println("Tienda: " + configuracion.obtenerNombreTienda());
+            System.out.println("Moneda: " + configuracion.obtenerMoneda());
+            System.out.printf("Impuesto: %.2f%%%n", configuracion.obtenerImpuesto() * 100);
+            System.out.println("Plataforma preferida: "
+                    + (configuracion.obtenerPlataformaPreferida().isBlank()
+                    ? "ninguna" : configuracion.obtenerPlataformaPreferida()));
+            System.out.println("1. Cambiar nombre de la tienda");
+            System.out.println("2. Cambiar moneda");
+            System.out.println("3. Cambiar impuesto");
+            System.out.println("4. Establecer plataforma preferida");
+            System.out.println("5. Quitar preferencia de plataforma");
+            System.out.println("0. Volver al menú principal");
+            System.out.print("Elige una opción: ");
+
+            String opcion = leerLinea();
+            if (opcion == null) {
+                return;
+            }
+            switch (opcion.trim()) {
+                case "1" -> cambiarNombre(configuracion);
+                case "2" -> cambiarMoneda(configuracion);
+                case "3" -> cambiarImpuesto(configuracion);
+                case "4" -> cambiarPlataforma(configuracion);
+                case "5" -> configuracion.establecerPlataformaPreferida("");
+                case "0" -> regresar = true;
+                default -> System.out.println("Opción no válida.");
+            }
+        }
+    }
+
+    private void cambiarNombre(ConfiguracionTienda configuracion) {
+        System.out.print("Nuevo nombre: ");
+        String valor = leerLinea();
+        if (valor != null) {
+            actualizarConfiguracion(() -> configuracion.establecerNombreTienda(valor));
+        }
+    }
+
+    private void cambiarMoneda(ConfiguracionTienda configuracion) {
+        System.out.print("Código de moneda (por ejemplo USD, EUR o MXN): ");
+        String valor = leerLinea();
+        if (valor != null) {
+            actualizarConfiguracion(() -> configuracion.establecerMoneda(valor));
+        }
+    }
+
+    private void cambiarImpuesto(ConfiguracionTienda configuracion) {
+        System.out.print("Impuesto en porcentaje (0 a 100): ");
+        String valor = leerLinea();
+        if (valor == null) {
+            return;
+        }
+        try {
+            double porcentaje = Double.parseDouble(valor.trim().replace(',', '.'));
+            actualizarConfiguracion(() -> configuracion.establecerImpuesto(porcentaje));
+        } catch (NumberFormatException excepcion) {
+            System.out.println("Escribe un número válido.");
+        }
+    }
+
+    private void cambiarPlataforma(ConfiguracionTienda configuracion) {
+        System.out.print("Plataforma preferida (PC, PlayBox o Switch): ");
+        String plataforma = leerLinea();
+        if (plataforma != null) {
+            configuracion.establecerPlataformaPreferida(plataforma);
+        }
+    }
+
+    private void actualizarConfiguracion(Runnable actualizacion) {
+        try {
+            actualizacion.run();
+            System.out.println("Configuración actualizada.");
+        } catch (IllegalArgumentException excepcion) {
+            System.out.println("No se pudo actualizar: " + excepcion.getMessage());
+        }
+    }
+
+    private void imprimirOferta(Videojuego juego, ConfiguracionTienda configuracion) {
+        double precioFinal = configuracion.calcularPrecioConImpuesto(juego.obtenerPrecio());
+        System.out.printf("- %s | %s | %s | %s | con impuestos: %s%n",
+                juego.obtenerNombre(), juego.obtenerPlataforma(),
+                juego.obtenerTiendaVirtual(),
+                formatearPrecio(juego.obtenerPrecio(), configuracion),
+                formatearPrecio(precioFinal, configuracion));
+    }
+
+    private String formatearPrecio(double precio, ConfiguracionTienda configuracion) {
+        return String.format("%s %.2f", configuracion.obtenerMoneda(), precio);
+    }
+
+    private void pausar() {
+        System.out.print("\nPulsa Intro para volver al menú principal...");
+        leerLinea();
+    }
+
+    /** Devuelve null ante fin de entrada para cerrar limpiamente, sin excepción. */
+    private String leerLinea() {
+        if (!entrada.hasNextLine()) {
+            return null;
+        }
+        return entrada.nextLine();
+    }
+}
+
+
+-----------------------------------------------------------------------------------------------------
+
+
+package tienda;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Mantiene las fábricas de ofertas y crea productos para el catálogo. */
+public final class CatalogoVideojuegos {
+    private final List<FabricaVideojuegos> fabricas = new ArrayList<>();
+
+    public CatalogoVideojuegos() {
+        cargarOfertasIniciales();
+    }
+
+    private void cargarOfertasIniciales() {
+        agregarDigital("Aventura Estelar", "PC", 49.99, "JuegoMundo", 18, 42);
+        agregarDigital("Aventura Estelar", "PC", 44.50, "PixelStore", 12, 42);
+        agregarDigital("Aventura Estelar", "PC", 47.25, "Control Virtual", 0, 42);
+        agregarDigital("Carrera Turbo", "PC", 29.99, "JuegoMundo", 25, 16);
+        agregarDigital("Carrera Turbo", "PC", 27.50, "PixelStore", 9, 16);
+
+        agregarFisico("Reino de Dragones", "PlayBox", 59.99, "JuegoMundo", 6, 3);
+        agregarFisico("Reino de Dragones", "PlayBox", 54.99, "PixelStore", 2, 5);
+        agregarFisico("Isla Misteriosa", "Switch", 39.99, "Control Virtual", 4, 2);
+        agregarFisico("Isla Misteriosa", "Switch", 36.75, "PixelStore", 0, 4);
+
+        agregarPaquete("Pack Aventuras", "PC", 64.99, "JuegoMundo", 8,
+                List.of("Aventura Estelar", "Isla Misteriosa"), 20);
+        agregarPaquete("Pack Aventuras", "PC", 59.50, "PixelStore", 3,
+                List.of("Aventura Estelar", "Isla Misteriosa"), 25);
+        agregarPaquete("Dúo de Carreras", "PlayBox", 45.00, "Control Virtual", 5,
+                List.of("Carrera Turbo", "Rally Extremo"), 15);
+        agregarPaquete("Dúo de Carreras", "PlayBox", 42.99, "PixelStore", 7,
+                List.of("Carrera Turbo", "Rally Extremo"), 18);
+    }
+
+    private void agregarDigital(String nombre, String plataforma, double precio, String tienda,
+            int unidades, double tamanoGb) {
+        DatosOfertaVideojuego oferta =
+                new DatosOfertaVideojuego(nombre, plataforma, precio, tienda, unidades);
+        fabricas.add(new FabricaVideojuegosDigitales(oferta, tamanoGb));
+    }
+
+    private void agregarFisico(String nombre, String plataforma, double precio, String tienda,
+            int unidades, int diasEnvio) {
+        DatosOfertaVideojuego oferta =
+                new DatosOfertaVideojuego(nombre, plataforma, precio, tienda, unidades);
+        fabricas.add(new FabricaVideojuegosFisicos(oferta, diasEnvio));
+    }
+
+    private void agregarPaquete(String nombre, String plataforma, double precio, String tienda,
+            int unidades, List<String> juegos, int descuento) {
+        DatosOfertaVideojuego oferta =
+                new DatosOfertaVideojuego(nombre, plataforma, precio, tienda, unidades);
+        fabricas.add(new FabricaPaquetesVideojuegos(oferta, juegos, descuento));
+    }
+
+    /**
+     * El menú solicita una categoría; la fábrica concreta crea cada producto
+     * y el catálogo no necesita conocer los constructores de esas clases.
+     */
+    public List<Videojuego> listarVideojuegos(CategoriaVideojuego categoria,
+            ConfiguracionTienda configuracion) {
+        String preferida = configuracion.obtenerPlataformaPreferida();
+        return fabricas.stream()
+                .filter(fabrica -> categoria == CategoriaVideojuego.TODOS
+                        || fabrica.obtenerCategoria() == categoria)
+                .map(FabricaVideojuegos::crearVideojuego)
+                .filter(juego -> preferida.isBlank()
+                        || juego.obtenerPlataforma().equalsIgnoreCase(preferida))
+                .toList();
+    }
+
+    public List<Videojuego> listarVideojuegos(ConfiguracionTienda configuracion) {
+        return listarVideojuegos(CategoriaVideojuego.TODOS, configuracion);
+    }
+
+    /** Devuelve primero las ofertas disponibles, de menor a mayor precio. */
+    public List<Videojuego> buscarOfertas(String nombre, String plataforma) {
+        return fabricas.stream()
+                .map(FabricaVideojuegos::crearVideojuego)
+                .filter(Videojuego::estaDisponible)
+                .filter(juego -> juego.obtenerNombre().equalsIgnoreCase(nombre.trim()))
+                .filter(juego -> juego.obtenerPlataforma().equalsIgnoreCase(plataforma.trim()))
+                .sorted(Comparator.comparingDouble(Videojuego::obtenerPrecio))
+                .toList();
+    }
+}
+
+
+-----------------------------------------------------------------------------------------------------
+
+package tienda;
+
+/** Creator de Factory Method: cada fábrica decide qué producto concreto crear. */
+public abstract class FabricaVideojuegos {
+    private final DatosOfertaVideojuego oferta;
+
+    protected FabricaVideojuegos(DatosOfertaVideojuego oferta) {
+        this.oferta = oferta;
+    }
+
+    protected DatosOfertaVideojuego obtenerOferta() {
+        return oferta;
+    }
+
+    /** Factory Method que implementan las fábricas de cada categoría. */
+    public abstract Videojuego crearVideojuego();
+
+    public abstract CategoriaVideojuego obtenerCategoria();
+}
+
+
+-----------------------------------------------------------------------------------------------------
+
+package pruebas;
+
+import tienda.CatalogoVideojuegos;
+import tienda.ConfiguracionTienda;
+import tienda.CategoriaVideojuego;
+import tienda.VideojuegoDigital;
+import tienda.VideojuegoFisico;
+import tienda.PaqueteVideojuegos;
+import tienda.Videojuego;
+import tienda.AplicacionTienda;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.io.StringReader;
+import java.util.List;
+import java.util.Scanner;
+
+/** Pruebas sencillas ejecutables sin bibliotecas externas. */
+public final class PruebasTienda {
+    public static void main(String[] argumentos) {
+        probarSingleton();
+        probarFiltroDeCatalogo();
+        probarCreacionDeCategorias();
+        probarComparacionDePrecios();
+        probarImpuestos();
+        probarMenu();
+        System.out.println("Todas las pruebas finalizaron correctamente.");
+    }
+
+    private static void probarSingleton() {
+        ConfiguracionTienda primera = ConfiguracionTienda.obtenerInstancia();
+        ConfiguracionTienda segunda = ConfiguracionTienda.obtenerInstancia();
+        comprobar(primera == segunda, "La configuración debe ser una instancia única.");
+    }
+
+    private static void probarFiltroDeCatalogo() {
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        configuracion.establecerPlataformaPreferida("PC");
+        List<Videojuego> ofertas = new CatalogoVideojuegos().listarVideojuegos(configuracion);
+        comprobar(!ofertas.isEmpty(), "El filtro de plataforma debe encontrar ofertas.");
+        comprobar(ofertas.stream().allMatch(juego ->
+                        juego.obtenerPlataforma().equalsIgnoreCase("PC")),
+                "El catálogo debe respetar la plataforma preferida.");
+        configuracion.establecerPlataformaPreferida("");
+    }
+
+    private static void probarComparacionDePrecios() {
+        List<Videojuego> ofertas = new CatalogoVideojuegos()
+                .buscarOfertas("Aventura Estelar", "PC");
+        comprobar(ofertas.size() == 2, "Debe excluir ofertas sin disponibilidad.");
+        comprobar("PixelStore".equals(ofertas.get(0).obtenerTiendaVirtual()),
+                "La primera oferta debe ser la más barata.");
+        comprobar(ofertas.get(0).obtenerPrecio() <= ofertas.get(1).obtenerPrecio(),
+                "Las ofertas deben estar ordenadas por precio.");
+    }
+
+    private static void probarCreacionDeCategorias() {
+        CatalogoVideojuegos catalogo = new CatalogoVideojuegos();
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        configuracion.establecerPlataformaPreferida("");
+
+        List<Videojuego> digitales =
+                catalogo.listarVideojuegos(CategoriaVideojuego.DIGITAL, configuracion);
+        List<Videojuego> fisicos =
+                catalogo.listarVideojuegos(CategoriaVideojuego.FISICO, configuracion);
+        List<Videojuego> paquetes =
+                catalogo.listarVideojuegos(CategoriaVideojuego.PAQUETE, configuracion);
+
+        comprobar(!digitales.isEmpty() && digitales.get(0) instanceof VideojuegoDigital,
+                "La fábrica digital debe crear productos digitales.");
+        comprobar(!fisicos.isEmpty() && fisicos.get(0) instanceof VideojuegoFisico,
+                "La fábrica física debe crear productos físicos.");
+        comprobar(!paquetes.isEmpty() && paquetes.get(0) instanceof PaqueteVideojuegos,
+                "La fábrica de paquetes debe crear paquetes.");
+        comprobar(!digitales.get(0).obtenerDetalles().isBlank()
+                        && !fisicos.get(0).obtenerDetalles().isBlank()
+                        && !paquetes.get(0).obtenerDetalles().isBlank(),
+                "Cada tipo debe mostrar sus características específicas.");
+    }
+
+    private static void probarImpuestos() {
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        configuracion.establecerImpuesto(16);
+        comprobar(Math.abs(configuracion.calcularPrecioConImpuesto(100) - 116) < 0.0001,
+                "El cálculo debe incluir el impuesto configurado.");
+        boolean rechazoNaN = false;
+        try {
+            configuracion.establecerImpuesto(Double.NaN);
+        } catch (IllegalArgumentException excepcion) {
+            rechazoNaN = true;
+        }
+        comprobar(rechazoNaN, "El impuesto debe rechazar valores que no sean números.");
+        configuracion.establecerImpuesto(16);
+    }
+
+    private static void probarMenu() {
+        String opciones = "1\n1\n\n2\n\n3\n\n4\n\n0\n"
+                + "2\nAventura Estelar\nPC\n\n0\n";
+        AplicacionTienda aplicacion = new AplicacionTienda(
+                new Scanner(new StringReader(opciones)), new CatalogoVideojuegos());
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        PrintStream salidaOriginal = System.out;
+        try {
+            System.setOut(new PrintStream(salida));
+            aplicacion.iniciar(ConfiguracionTienda.obtenerInstancia());
+        } finally {
+            System.setOut(salidaOriginal);
+        }
+        String texto = salida.toString();
+        comprobar(texto.contains("[Digital] Aventura Estelar")
+                        && texto.contains("[Físico] Reino de Dragones")
+                        && texto.contains("[Paquete] Pack Aventuras"),
+                "El menú debe mostrar productos de las tres fábricas.");
+        comprobar(texto.contains("Mejor precio: PixelStore"),
+                "El menú debe mostrar la tienda más económica.");
+        comprobar(texto.contains("¡Gracias por visitar la tienda!"),
+                "El menú debe salir correctamente.");
+    }
+
+    private static void comprobar(boolean condicion, String mensaje) {
+        if (!condicion) {
+            throw new AssertionError(mensaje);
+        }
+    }
+}
+
+----------------------------------------------------------------------------------------
+
+package pruebas;
+
+import tienda.CatalogoVideojuegos;
+import tienda.ConfiguracionTienda;
+import tienda.CategoriaVideojuego;
+import tienda.VideojuegoDigital;
+import tienda.VideojuegoFisico;
+import tienda.PaqueteVideojuegos;
+import tienda.Videojuego;
+import tienda.AplicacionTienda;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.io.StringReader;
+import java.util.List;
+import java.util.Scanner;
+
+/** Pruebas sencillas ejecutables sin bibliotecas externas. */
+public final class PruebasTienda {
+    public static void main(String[] argumentos) {
+        probarSingleton();
+        probarFiltroDeCatalogo();
+        probarCreacionDeCategorias();
+        probarComparacionDePrecios();
+        probarImpuestos();
+        probarMenu();
+        System.out.println("Todas las pruebas finalizaron correctamente.");
+    }
+
+    private static void probarSingleton() {
+        ConfiguracionTienda primera = ConfiguracionTienda.obtenerInstancia();
+        ConfiguracionTienda segunda = ConfiguracionTienda.obtenerInstancia();
+        comprobar(primera == segunda, "La configuración debe ser una instancia única.");
+    }
+
+    private static void probarFiltroDeCatalogo() {
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        configuracion.establecerPlataformaPreferida("PC");
+        List<Videojuego> ofertas = new CatalogoVideojuegos().listarVideojuegos(configuracion);
+        comprobar(!ofertas.isEmpty(), "El filtro de plataforma debe encontrar ofertas.");
+        comprobar(ofertas.stream().allMatch(juego ->
+                        juego.obtenerPlataforma().equalsIgnoreCase("PC")),
+                "El catálogo debe respetar la plataforma preferida.");
+        configuracion.establecerPlataformaPreferida("");
+    }
+
+    private static void probarComparacionDePrecios() {
+        List<Videojuego> ofertas = new CatalogoVideojuegos()
+                .buscarOfertas("Aventura Estelar", "PC");
+        comprobar(ofertas.size() == 2, "Debe excluir ofertas sin disponibilidad.");
+        comprobar("PixelStore".equals(ofertas.get(0).obtenerTiendaVirtual()),
+                "La primera oferta debe ser la más barata.");
+        comprobar(ofertas.get(0).obtenerPrecio() <= ofertas.get(1).obtenerPrecio(),
+                "Las ofertas deben estar ordenadas por precio.");
+    }
+
+    private static void probarCreacionDeCategorias() {
+        CatalogoVideojuegos catalogo = new CatalogoVideojuegos();
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        configuracion.establecerPlataformaPreferida("");
+
+        List<Videojuego> digitales =
+                catalogo.listarVideojuegos(CategoriaVideojuego.DIGITAL, configuracion);
+        List<Videojuego> fisicos =
+                catalogo.listarVideojuegos(CategoriaVideojuego.FISICO, configuracion);
+        List<Videojuego> paquetes =
+                catalogo.listarVideojuegos(CategoriaVideojuego.PAQUETE, configuracion);
+
+        comprobar(!digitales.isEmpty() && digitales.get(0) instanceof VideojuegoDigital,
+                "La fábrica digital debe crear productos digitales.");
+        comprobar(!fisicos.isEmpty() && fisicos.get(0) instanceof VideojuegoFisico,
+                "La fábrica física debe crear productos físicos.");
+        comprobar(!paquetes.isEmpty() && paquetes.get(0) instanceof PaqueteVideojuegos,
+                "La fábrica de paquetes debe crear paquetes.");
+        comprobar(!digitales.get(0).obtenerDetalles().isBlank()
+                        && !fisicos.get(0).obtenerDetalles().isBlank()
+                        && !paquetes.get(0).obtenerDetalles().isBlank(),
+                "Cada tipo debe mostrar sus características específicas.");
+    }
+
+    private static void probarImpuestos() {
+        ConfiguracionTienda configuracion = ConfiguracionTienda.obtenerInstancia();
+        configuracion.establecerImpuesto(16);
+        comprobar(Math.abs(configuracion.calcularPrecioConImpuesto(100) - 116) < 0.0001,
+                "El cálculo debe incluir el impuesto configurado.");
+        boolean rechazoNaN = false;
+        try {
+            configuracion.establecerImpuesto(Double.NaN);
+        } catch (IllegalArgumentException excepcion) {
+            rechazoNaN = true;
+        }
+        comprobar(rechazoNaN, "El impuesto debe rechazar valores que no sean números.");
+        configuracion.establecerImpuesto(16);
+    }
+
+    private static void probarMenu() {
+        String opciones = "1\n1\n\n2\n\n3\n\n4\n\n0\n"
+                + "2\nAventura Estelar\nPC\n\n0\n";
+        AplicacionTienda aplicacion = new AplicacionTienda(
+                new Scanner(new StringReader(opciones)), new CatalogoVideojuegos());
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        PrintStream salidaOriginal = System.out;
+        try {
+            System.setOut(new PrintStream(salida));
+            aplicacion.iniciar(ConfiguracionTienda.obtenerInstancia());
+        } finally {
+            System.setOut(salidaOriginal);
+        }
+        String texto = salida.toString();
+        comprobar(texto.contains("[Digital] Aventura Estelar")
+                        && texto.contains("[Físico] Reino de Dragones")
+                        && texto.contains("[Paquete] Pack Aventuras"),
+                "El menú debe mostrar productos de las tres fábricas.");
+        comprobar(texto.contains("Mejor precio: PixelStore"),
+                "El menú debe mostrar la tienda más económica.");
+        comprobar(texto.contains("¡Gracias por visitar la tienda!"),
+                "El menú debe salir correctamente.");
+    }
+
+    private static void comprobar(boolean condicion, String mensaje) {
+        if (!condicion) {
+            throw new AssertionError(mensaje);
+        }
+    }
+}
