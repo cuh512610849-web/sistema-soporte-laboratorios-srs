@@ -1,0 +1,466 @@
+package tienda;
+
+import java.util.List;
+
+/**
+ * Abstracción del Bridge: una búsqueda contiene una tienda, pero sus criterios
+ * concretos se definen en subclases y pueden reutilizarse con cualquier tienda.
+ */
+public abstract class BusquedaVideojuegos {
+    private final TiendaVirtual tienda;
+
+    protected BusquedaVideojuegos(TiendaVirtual tienda) {
+        if (tienda == null) {
+            throw new IllegalArgumentException("La tienda es obligatoria.");
+        }
+        this.tienda = tienda;
+    }
+
+    protected final List<Oferta<Videojuego>> obtenerOfertasDeLaTienda() {
+        return tienda.consultarVideojuegos();
+    }
+
+    public abstract List<Oferta<Videojuego>> buscar();
+}
+----------------------------------------------------------------------------------
+package tienda;
+
+import java.util.List;
+
+/**
+ * Implementación del Bridge: cada tienda decide qué ofertas puede consultar,
+ * mientras las búsquedas trabajan únicamente con este contrato común.
+ */
+public interface TiendaVirtual {
+    String obtenerNombre();
+
+    List<Oferta<Videojuego>> consultarVideojuegos();
+}
+
+abstract class TiendaVirtualPorPlataforma implements TiendaVirtual {
+    private final CatalogoVideojuegos catalogo;
+    private final Plataforma plataforma;
+
+    TiendaVirtualPorPlataforma(CatalogoVideojuegos catalogo, Plataforma plataforma) {
+        if (catalogo == null || plataforma == null) {
+            throw new IllegalArgumentException("El catálogo y la plataforma son obligatorios.");
+        }
+        this.catalogo = catalogo;
+        this.plataforma = plataforma;
+    }
+
+    @Override
+    public String obtenerNombre() {
+        return "Tienda especializada en " + plataforma.obtenerNombreVisible();
+    }
+
+    @Override
+    public List<Oferta<Videojuego>> consultarVideojuegos() {
+        return catalogo.obtenerVideojuegos(plataforma);
+    }
+}
+
+
+----------------------------------------------------------------------------------
+package tienda;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
+
+/** Menú de consola para explorar productos y comparar precios. */
+public final class AplicacionTienda {
+    private final Scanner entrada;
+    private final CatalogoVideojuegos catalogo;
+
+    public AplicacionTienda(Scanner entrada, CatalogoVideojuegos catalogo) {
+        this.entrada = entrada;
+        this.catalogo = catalogo;
+    }
+
+    public static void main(String[] argumentos) {
+        new AplicacionTienda(new Scanner(System.in), new CatalogoVideojuegos()).iniciar();
+    }
+
+    public void iniciar() {
+        boolean continuar = true;
+        while (continuar) {
+            System.out.println("\n=== Tienda de videojuegos ===");
+            System.out.println("1. Explorar una plataforma");
+            System.out.println("2. Comparar precios de un videojuego");
+            System.out.println("3. Crear un paquete personalizado");
+            System.out.println("4. Consultar catálogo y precios");
+            System.out.println("5. Ver mejores ofertas");
+            System.out.println("6. Buscar videojuegos (Bridge)");
+            System.out.println("0. Salir");
+            System.out.print("Elige una opción: ");
+            String opcion = leerLinea();
+            if (opcion == null) {
+                break;
+            }
+            switch (opcion.trim()) {
+                case "1" -> explorarPlataforma();
+                case "2" -> compararPrecios();
+                case "3" -> crearPaquete();
+                case "4" -> consultarCatalogo();
+                case "5" -> mostrarMejoresOfertas();
+                case "6" -> buscarConBridge();
+                case "0" -> continuar = false;
+                default -> System.out.println("Opción no válida. Inténtalo de nuevo.");
+            }
+        }
+        System.out.println("¡Gracias por visitar la tienda!");
+    }
+
+    private void buscarConBridge() {
+        System.out.println("\n=== Tipo de búsqueda ===");
+        System.out.println("1. Buscar por nombre");
+        System.out.println("2. Buscar por plataforma");
+        System.out.println("3. Ver los videojuegos más baratos");
+        System.out.println("4. Encontrar el videojuego más barato");
+        System.out.println("0. Volver");
+        Integer tipoBusqueda = leerIndice("Elige una opción: ", 4);
+        if (tipoBusqueda == null || tipoBusqueda == 0) {
+            return;
+        }
+
+        String nombre = null;
+        Plataforma plataforma = null;
+        if (tipoBusqueda == 1) {
+            System.out.print("Nombre del videojuego: ");
+            nombre = leerLinea();
+            if (nombre == null || nombre.isBlank()) {
+                System.out.println("El nombre del videojuego no puede estar vacío.");
+                return;
+            }
+        } else if (tipoBusqueda == 2) {
+            plataforma = elegirPlataforma();
+            if (plataforma == null) {
+                return;
+            }
+        }
+
+        List<TiendaVirtual> tiendas = elegirTiendasVirtuales();
+        if (tiendas.isEmpty()) {
+            return;
+        }
+
+        List<Oferta<Videojuego>> resultados = new ArrayList<>();
+        for (TiendaVirtual tienda : tiendas) {
+            BusquedaVideojuegos busqueda = switch (tipoBusqueda) {
+                case 1 -> new BusquedaPorNombre(tienda, nombre);
+                case 2 -> new BusquedaPorPlataforma(tienda, plataforma);
+                case 3, 4 -> new BusquedaMasBaratos(tienda);
+                default -> throw new IllegalStateException("Tipo de búsqueda no reconocido.");
+            };
+            resultados.addAll(busqueda.buscar());
+        }
+        resultados.sort(Comparator.comparingDouble(Oferta::obtenerPrecio));
+        if (resultados.isEmpty()) {
+            System.out.println("No se encontraron videojuegos para esos criterios.");
+            return;
+        }
+
+        if (tipoBusqueda == 4) {
+            Oferta<Videojuego> masBarata = resultados.get(0);
+            Videojuego videojuego = masBarata.obtenerProducto();
+            System.out.printf("Videojuego más barato: %s | %s | $%.2f MXN | "
+                            + "Tienda que lo ofrece: %s%n",
+                    videojuego.obtenerNombre(),
+                    videojuego.obtenerPlataforma().obtenerNombreVisible(),
+                    masBarata.obtenerPrecio(), masBarata.obtenerTienda());
+            return;
+        }
+
+        System.out.println("\n=== Resultados ===");
+        for (Oferta<Videojuego> oferta : resultados) {
+            Videojuego videojuego = oferta.obtenerProducto();
+            System.out.printf("- %s | %s | $%.2f MXN | Tienda que lo ofrece: %s%n",
+                    videojuego.obtenerNombre(),
+                    videojuego.obtenerPlataforma().obtenerNombreVisible(),
+                    oferta.obtenerPrecio(), oferta.obtenerTienda());
+        }
+        Oferta<Videojuego> masBarata = resultados.get(0);
+        System.out.printf("Videojuego más barato entre los resultados: %s (%s) — "
+                        + "%s — $%.2f MXN%n",
+                masBarata.obtenerProducto().obtenerNombre(),
+                masBarata.obtenerProducto().obtenerPlataforma().obtenerNombreVisible(),
+                masBarata.obtenerTienda(), masBarata.obtenerPrecio());
+    }
+
+    private List<TiendaVirtual> elegirTiendasVirtuales() {
+        List<TiendaVirtual> disponibles = catalogo.obtenerTiendasVirtuales();
+        System.out.println("\n=== Establecimientos disponibles ===");
+        System.out.println("1. Todos");
+        for (int indice = 0; indice < disponibles.size(); indice++) {
+            System.out.println((indice + 2) + ". " + disponibles.get(indice).obtenerNombre());
+        }
+        System.out.println("0. Volver");
+        Integer opcion = leerIndice("Elige una opción: ", disponibles.size() + 1);
+        if (opcion == null || opcion == 0) {
+            return List.of();
+        }
+        if (opcion == 1) {
+            return disponibles;
+        }
+        return List.of(disponibles.get(opcion - 2));
+    }
+
+    private void explorarPlataforma() {
+        Plataforma plataforma = elegirPlataforma();
+        if (plataforma == null) {
+            return;
+        }
+        System.out.println("\n=== " + plataforma.obtenerNombreVisible() + " ===");
+        System.out.println("Videojuegos:");
+        imprimirOfertas(catalogo.obtenerVideojuegos(plataforma));
+        System.out.println("Accesorios:");
+        imprimirOfertas(catalogo.obtenerAccesorios(plataforma));
+    }
+
+    private void compararPrecios() {
+        Plataforma plataforma = elegirPlataforma();
+        if (plataforma == null) {
+            return;
+        }
+        System.out.print("Nombre del videojuego: ");
+        String nombre = leerLinea();
+        if (nombre == null) {
+            return;
+        }
+        List<Oferta<Videojuego>> ofertas = catalogo.compararPrecios(plataforma, nombre);
+        if (ofertas.isEmpty()) {
+            System.out.println("No se encontraron ofertas para ese videojuego en "
+                    + plataforma.obtenerNombreVisible() + ".");
+            return;
+        }
+
+        System.out.println("\nPrecios de " + ofertas.get(0).obtenerProducto().obtenerNombre()
+                + " para " + plataforma.obtenerNombreVisible() + ":");
+        ofertas.forEach(this::imprimirOferta);
+        Oferta<Videojuego> masBarata = ofertas.get(0);
+        System.out.printf("Precio más bajo: %s — $%.2f MXN%n",
+                masBarata.obtenerTienda(), masBarata.obtenerPrecio());
+    }
+
+    private void crearPaquete() {
+        Plataforma plataforma = elegirPlataforma();
+        if (plataforma == null) {
+            return;
+        }
+        System.out.print("Nombre para el paquete: ");
+        String nombre = leerLinea();
+        if (nombre == null || nombre.isBlank()) {
+            System.out.println("El nombre del paquete no puede estar vacío.");
+            return;
+        }
+
+        PaqueteVideojuegos.Builder constructor =
+                new PaqueteVideojuegos.Builder(nombre, plataforma);
+        List<Videojuego> videojuegos = catalogo.obtenerVideojuegosUnicos(plataforma);
+        int videojuegosAgregados = 0;
+        System.out.println("\nSelecciona videojuegos (debe incluir al menos uno):");
+        imprimirSeleccion(videojuegos);
+        System.out.println("0. Terminar selección");
+        while (true) {
+            Integer indice = leerIndice("Elige un videojuego: ", videojuegos.size());
+            if (indice == null) {
+                return;
+            }
+            if (indice == 0) {
+                break;
+            }
+            Videojuego videojuego = videojuegos.get(indice - 1);
+            Optional<Oferta<? extends Producto>> mejor =
+                    catalogo.obtenerMejorOferta(videojuego);
+            if (mejor.isPresent()) {
+                constructor.agregarVideojuego(videojuego, mejor.get().obtenerPrecio());
+                videojuegosAgregados++;
+                System.out.printf("Agregado: %s ($%.2f MXN en %s).%n",
+                        videojuego.obtenerNombre(), mejor.get().obtenerPrecio(),
+                        mejor.get().obtenerTienda());
+            }
+        }
+        if (videojuegosAgregados == 0) {
+            System.out.println("El paquete debe incluir al menos un videojuego.");
+            return;
+        }
+
+        agregarContenidoAdicional(constructor, plataforma);
+        agregarAccesorios(constructor, plataforma);
+        seleccionarDescuento(constructor);
+        mostrarPaquete(constructor.construir());
+    }
+
+    private void agregarContenidoAdicional(PaqueteVideojuegos.Builder constructor,
+                                            Plataforma plataforma) {
+        System.out.println("\nContenido adicional (opcional):");
+        System.out.println("1. Expansión de aventuras — $19.99");
+        System.out.println("2. Paquete de aspectos — $9.99");
+        System.out.println("0. Omitir contenido adicional");
+        Integer opcion = leerIndice("Elige una opción: ", 2);
+        if (opcion == null || opcion == 0) {
+            return;
+        }
+        if (opcion == 1) {
+            constructor.agregarContenidoAdicional(new ContenidoAdicional(
+                    "Expansión de aventuras", plataforma,
+                    "Contenido digital adicional"), 19.99);
+        } else {
+            constructor.agregarContenidoAdicional(new ContenidoAdicional(
+                    "Paquete de aspectos", plataforma,
+                    "Contenido digital adicional"), 9.99);
+        }
+    }
+
+    private void agregarAccesorios(PaqueteVideojuegos.Builder constructor,
+                                    Plataforma plataforma) {
+        List<Accesorio> accesorios = catalogo.obtenerAccesoriosUnicos(plataforma);
+        if (accesorios.isEmpty()) {
+            return;
+        }
+        System.out.println("\nAccesorios opcionales; elige 0 para continuar:");
+        imprimirSeleccion(accesorios);
+        System.out.println("0. Terminar selección");
+        while (true) {
+            Integer indice = leerIndice("Elige un accesorio: ", accesorios.size());
+            if (indice == null || indice == 0) {
+                return;
+            }
+            Accesorio accesorio = accesorios.get(indice - 1);
+            Optional<Oferta<? extends Producto>> mejor =
+                    catalogo.obtenerMejorOferta(accesorio);
+            if (mejor.isPresent()) {
+                constructor.agregarAccesorio(accesorio, mejor.get().obtenerPrecio());
+                System.out.printf("Agregado: %s ($%.2f MXN en %s).%n",
+                        accesorio.obtenerNombre(), mejor.get().obtenerPrecio(),
+                        mejor.get().obtenerTienda());
+            }
+        }
+    }
+
+    private void seleccionarDescuento(PaqueteVideojuegos.Builder constructor) {
+        System.out.println("\nDescuento especial:");
+        System.out.println("1. 10%");
+        System.out.println("2. 15%");
+        System.out.println("3. 20%");
+        System.out.println("0. Sin descuento");
+        Integer opcion = leerIndice("Elige una opción: ", 3);
+        if (opcion == null || opcion == 0) {
+            return;
+        }
+        constructor.conDescuentoPorcentaje(opcion == 1 ? 10 : opcion == 2 ? 15 : 20);
+    }
+
+    private void mostrarPaquete(PaqueteVideojuegos paquete) {
+        System.out.printf("%n=== Paquete: %s (%s) ===%n",
+                paquete.obtenerNombre(), paquete.obtenerPlataforma().obtenerNombreVisible());
+        for (ElementoPaquete elemento : paquete.obtenerElementos()) {
+            System.out.printf("- %s: %s — $%.2f MXN%n", elemento.obtenerTipo(),
+                    elemento.obtenerProducto().obtenerNombre(), elemento.obtenerPrecio());
+        }
+        System.out.printf("Subtotal: $%.2f MXN%n", paquete.obtenerSubtotal());
+        System.out.printf("Descuento (%.0f%%): -$%.2f MXN%n",
+                paquete.obtenerPorcentajeDescuento(), paquete.obtenerAhorro());
+        System.out.printf("Total del paquete: $%.2f MXN%n", paquete.obtenerPrecioTotal());
+    }
+
+    private void consultarCatalogo() {
+        System.out.println("\n=== Catálogo de productos y precios simulados ===");
+        for (Producto producto : catalogo.obtenerTodosLosProductos()) {
+            System.out.printf("%n%s | %s%n", producto.obtenerNombre(),
+                    producto.obtenerPlataforma().obtenerNombreVisible());
+            imprimirOfertas(catalogo.obtenerOfertas(producto));
+        }
+    }
+
+    private void mostrarMejoresOfertas() {
+        System.out.println("\n=== Mejor precio por producto ===");
+        for (Oferta<? extends Producto> oferta : catalogo.obtenerMejoresOfertas()) {
+            System.out.printf("- %s (%s): %s — $%.2f MXN%n",
+                    oferta.obtenerProducto().obtenerNombre(),
+                    oferta.obtenerProducto().obtenerPlataforma().obtenerNombreVisible(),
+                    oferta.obtenerTienda(), oferta.obtenerPrecio());
+        }
+    }
+
+    private <T extends Producto> void imprimirSeleccion(List<T> productos) {
+        for (int indice = 0; indice < productos.size(); indice++) {
+            Producto producto = productos.get(indice);
+            Optional<Oferta<? extends Producto>> mejor =
+                    catalogo.obtenerMejorOferta(producto);
+            if (mejor.isPresent()) {
+                System.out.printf("%d. %s — $%.2f MXN (%s)%n", indice + 1,
+                        producto.obtenerNombre(), mejor.get().obtenerPrecio(),
+                        mejor.get().obtenerTienda());
+            }
+        }
+    }
+
+    private Integer leerIndice(String mensaje, int maximo) {
+        while (true) {
+            System.out.print(mensaje);
+            String opcion = leerLinea();
+            if (opcion == null) {
+                return null;
+            }
+            try {
+                int indice = Integer.parseInt(opcion.trim());
+                if (indice >= 0 && indice <= maximo) {
+                    return indice;
+                }
+                System.out.println("Opción fuera del rango disponible.");
+            } catch (NumberFormatException excepcion) {
+                System.out.println("Escribe un número válido.");
+            }
+        }
+    }
+
+    private Plataforma elegirPlataforma() {
+        Plataforma[] plataformas = Plataforma.values();
+        System.out.println("\nSelecciona una plataforma:");
+        for (int indice = 0; indice < plataformas.length; indice++) {
+            System.out.println((indice + 1) + ". "
+                    + plataformas[indice].obtenerNombreVisible());
+        }
+        System.out.println("0. Volver");
+        System.out.print("Elige una opción: ");
+        String opcion = leerLinea();
+        if (opcion == null || opcion.trim().equals("0")) {
+            return null;
+        }
+        try {
+            int indice = Integer.parseInt(opcion.trim()) - 1;
+            if (indice < 0 || indice >= plataformas.length) {
+                System.out.println("Plataforma no válida.");
+                return null;
+            }
+            return plataformas[indice];
+        } catch (NumberFormatException excepcion) {
+            System.out.println("Escribe el número de una plataforma.");
+            return null;
+        }
+    }
+
+    private void imprimirOfertas(List<? extends Oferta<? extends Producto>> ofertas) {
+        for (Oferta<? extends Producto> oferta : ofertas) {
+            imprimirOferta(oferta);
+        }
+    }
+
+    private void imprimirOferta(Oferta<? extends Producto> oferta) {
+        Producto producto = oferta.obtenerProducto();
+        System.out.printf("- %s | %s | %s | %s | $%.2f MXN%n",
+                producto.obtenerNombre(), producto.obtenerPlataforma().obtenerNombreVisible(),
+                producto.obtenerDescripcion(), oferta.obtenerTienda(), oferta.obtenerPrecio());
+    }
+
+    private String leerLinea() {
+        return entrada.hasNextLine() ? entrada.nextLine() : null;
+    }
+}
+
+
+----------------------------------------------------------------------------------
