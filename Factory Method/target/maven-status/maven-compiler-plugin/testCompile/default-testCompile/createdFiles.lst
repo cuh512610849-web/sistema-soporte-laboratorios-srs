@@ -1,0 +1,6 @@
+juego2d\entidades\JugadorTest.class
+juego2d\nucleo\EntradaTecladoTest.class
+juego2d\fabricas\FabricasEntornoTest.class
+juego2d\movimientos\MovimientoTest.class
+juego2d\entorno\ElementoEntornoTest.class
+juego2d\fabricas\FabricasMovimientoTest.class
