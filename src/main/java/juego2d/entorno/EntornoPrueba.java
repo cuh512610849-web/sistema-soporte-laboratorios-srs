@@ -2,31 +2,71 @@ package juego2d.entorno;
 
 import java.util.ArrayList;
 import java.util.List;
-import juego2d.fabricas.FabricaObstaculo;
-import juego2d.fabricas.FabricaPlataforma;
-import juego2d.fabricas.FabricaSuelo;
+import juego2d.fabricas.FabricaTema;
+import juego2d.productos.ElementoSolido;
+import juego2d.productos.Fondo;
 
 public final class EntornoPrueba {
-    private final List<ElementoEntorno> elementos;
+    private final List<Disposicion> disposicion = List.of(
+            new Disposicion(TipoElemento.SUELO, 0, 492, 960, 48),
+            new Disposicion(TipoElemento.PLATAFORMA, 155, 410, 112, 16),
+            new Disposicion(TipoElemento.PLATAFORMA, 355, 326, 124, 16),
+            new Disposicion(TipoElemento.PLATAFORMA, 555, 242, 124, 16),
+            new Disposicion(TipoElemento.PLATAFORMA, 765, 158, 150, 16),
+            new Disposicion(TipoElemento.OBSTACULO, 280, 458, 38, 34),
+            new Disposicion(TipoElemento.OBSTACULO, 455, 432, 32, 60),
+            new Disposicion(TipoElemento.OBSTACULO, 620, 444, 128, 20));
 
-    public EntornoPrueba() {
-        FabricaSuelo fabricaSuelo = new FabricaSuelo();
-        FabricaPlataforma fabricaPlataforma = new FabricaPlataforma();
-        FabricaObstaculo fabricaObstaculo = new FabricaObstaculo();
-        List<ElementoEntorno> construidos = new ArrayList<>();
+    private FabricaTema fabricaActiva;
+    private Fondo fondo;
+    private List<ElementoSolido> elementosSolidos = List.of();
 
-        construidos.add(fabricaSuelo.construir(0, 492, 960, 48));
-        construidos.add(fabricaPlataforma.construir(160, 412, 112, 16));
-        construidos.add(fabricaPlataforma.construir(370, 345, 124, 16));
-        construidos.add(fabricaPlataforma.construir(555, 278, 124, 16));
-        construidos.add(fabricaPlataforma.construir(760, 211, 150, 16));
-        construidos.add(fabricaObstaculo.construir(265, 460, 35, 32));
-        construidos.add(fabricaObstaculo.construir(445, 438, 30, 54));
-        construidos.add(fabricaObstaculo.construir(620, 444, 128, 20));
-        elementos = List.copyOf(construidos);
+    public EntornoPrueba(FabricaTema fabrica) {
+        cambiarTema(fabrica);
     }
 
-    public List<ElementoEntorno> obtenerElementos() {
-        return elementos;
+    public void construirNivel() {
+        List<ElementoSolido> construidos = new ArrayList<>(disposicion.size());
+        for (Disposicion elemento : disposicion) {
+            switch (elemento.tipo()) {
+                case SUELO -> construidos.add(fabricaActiva.crearSuelo(
+                        elemento.x(), elemento.y(), elemento.ancho(), elemento.alto()));
+                case PLATAFORMA -> construidos.add(fabricaActiva.crearPlataforma(
+                        elemento.x(), elemento.y(), elemento.ancho(), elemento.alto()));
+                case OBSTACULO -> construidos.add(fabricaActiva.crearObstaculo(
+                        elemento.x(), elemento.y(), elemento.ancho(), elemento.alto()));
+            }
+        }
+        elementosSolidos = List.copyOf(construidos);
+        fondo = fabricaActiva.crearFondo();
+    }
+
+    public void cambiarTema(FabricaTema fabrica) {
+        if (fabrica == null) {
+            throw new IllegalArgumentException("La fábrica de tema no puede ser nula.");
+        }
+        fabricaActiva = fabrica;
+        construirNivel();
+    }
+
+    public List<ElementoSolido> obtenerElementosSolidos() {
+        return elementosSolidos;
+    }
+
+    public Fondo obtenerFondo() {
+        return fondo;
+    }
+
+    public String obtenerTema() {
+        return fabricaActiva.obtenerNombre();
+    }
+
+    private enum TipoElemento {
+        SUELO,
+        PLATAFORMA,
+        OBSTACULO
+    }
+
+    private record Disposicion(TipoElemento tipo, double x, double y, double ancho, double alto) {
     }
 }
