@@ -1,87 +1,90 @@
 package juego2d.nucleo;
 
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+import java.awt.event.ActionEvent;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import javax.swing.AbstractAction;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
 
-public class EntradaTeclado extends KeyAdapter {
-    private final Set<Integer> teclasPresionadas = new HashSet<>();
-    private boolean saltoSolicitado;
-    private boolean alternarColisionesSolicitado;
-    private boolean reinicioSolicitado;
-    private boolean salidaSolicitada;
+public final class EntradaTeclado {
+    public void instalar(JComponent componente, GestorMovimientos gestor,
+            Runnable alternarCajas, Runnable reiniciar, Runnable salir) {
+        vincularAlternativas(componente, new String[]{"A", "LEFT"}, gestor::establecerIzquierda);
+        vincularAlternativas(componente, new String[]{"D", "RIGHT"}, gestor::establecerDerecha);
+        vincularMantenida(componente, "SHIFT", () -> gestor.establecerCorrer(true),
+                () -> gestor.establecerCorrer(false));
+        vincularAlternativas(componente, new String[]{"S", "DOWN"}, gestor::establecerAgacharse);
 
-    @Override
-    public void keyPressed(KeyEvent evento) {
-        int tecla = evento.getKeyCode();
-        if (!teclasPresionadas.add(tecla)) {
-            return;
+        vincularUnaVez(componente, "SPACE", gestor::saltar);
+        vincularUnaVez(componente, "W", gestor::saltar);
+        vincularUnaVez(componente, "UP", gestor::saltar);
+        vincularUnaVez(componente, "F1", alternarCajas);
+        vincularUnaVez(componente, "R", reiniciar);
+        vincularUnaVez(componente, "ESCAPE", salir);
+    }
+
+    private void vincularAlternativas(JComponent componente, String[] teclas,
+            Consumer<Boolean> establecerEstado) {
+        Set<String> activas = new HashSet<>();
+        for (String tecla : teclas) {
+            vincularMantenida(componente, tecla,
+                    () -> {
+                        activas.add(tecla);
+                        establecerEstado.accept(true);
+                    },
+                    () -> {
+                        activas.remove(tecla);
+                        establecerEstado.accept(!activas.isEmpty());
+                    });
         }
-        if (tecla == KeyEvent.VK_SPACE || tecla == KeyEvent.VK_W || tecla == KeyEvent.VK_UP) {
-            saltoSolicitado = true;
-        } else if (tecla == KeyEvent.VK_F1) {
-            alternarColisionesSolicitado = true;
-        } else if (tecla == KeyEvent.VK_R) {
-            reinicioSolicitado = true;
-        } else if (tecla == KeyEvent.VK_ESCAPE) {
-            salidaSolicitada = true;
-        }
     }
 
-    @Override
-    public void keyReleased(KeyEvent evento) {
-        teclasPresionadas.remove(evento.getKeyCode());
+    private void vincularMantenida(JComponent componente, String tecla,
+            Runnable alPresionar, Runnable alSoltar) {
+        String idPresionar = "presionar_" + tecla;
+        String idSoltar = "soltar_" + tecla;
+        componente.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke("pressed " + tecla), idPresionar);
+        componente.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke("released " + tecla), idSoltar);
+        componente.getActionMap().put(idPresionar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                alPresionar.run();
+            }
+        });
+        componente.getActionMap().put(idSoltar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                alSoltar.run();
+            }
+        });
     }
 
-    public boolean izquierdaPresionada() {
-        return teclasPresionadas.contains(KeyEvent.VK_A)
-                || teclasPresionadas.contains(KeyEvent.VK_LEFT);
-    }
-
-    public boolean derechaPresionada() {
-        return teclasPresionadas.contains(KeyEvent.VK_D)
-                || teclasPresionadas.contains(KeyEvent.VK_RIGHT);
-    }
-
-    public boolean correrPresionado() {
-        return teclasPresionadas.contains(KeyEvent.VK_SHIFT);
-    }
-
-    public boolean agacharsePresionado() {
-        return teclasPresionadas.contains(KeyEvent.VK_S)
-                || teclasPresionadas.contains(KeyEvent.VK_DOWN);
-    }
-
-    public boolean consumirSolicitudSalto() {
-        boolean solicitado = saltoSolicitado;
-        saltoSolicitado = false;
-        return solicitado;
-    }
-
-    public boolean consumirSolicitudAlternarColisiones() {
-        boolean solicitado = alternarColisionesSolicitado;
-        alternarColisionesSolicitado = false;
-        return solicitado;
-    }
-
-    public boolean consumirSolicitudReinicio() {
-        boolean solicitado = reinicioSolicitado;
-        reinicioSolicitado = false;
-        return solicitado;
-    }
-
-    public boolean consumirSolicitudSalida() {
-        boolean solicitada = salidaSolicitada;
-        salidaSolicitada = false;
-        return solicitada;
-    }
-
-    public void limpiarTeclas() {
-        teclasPresionadas.clear();
-        saltoSolicitado = false;
-        alternarColisionesSolicitado = false;
-        reinicioSolicitado = false;
-        salidaSolicitada = false;
+    private void vincularUnaVez(JComponent componente, String tecla, Runnable accion) {
+        String idPresionar = "accion_" + tecla;
+        String idSoltar = "liberar_" + tecla;
+        AtomicBoolean activa = new AtomicBoolean();
+        componente.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke("pressed " + tecla), idPresionar);
+        componente.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke("released " + tecla), idSoltar);
+        componente.getActionMap().put(idPresionar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                if (activa.compareAndSet(false, true)) {
+                    accion.run();
+                }
+            }
+        });
+        componente.getActionMap().put(idSoltar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                activa.set(false);
+            }
+        });
     }
 }

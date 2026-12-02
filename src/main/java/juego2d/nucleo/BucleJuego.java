@@ -1,24 +1,36 @@
 package juego2d.nucleo;
 
 import javax.swing.Timer;
+import juego2d.entidades.Jugador;
+import juego2d.entorno.EntornoPrueba;
 
-public class BucleJuego {
-    private static final int INTERVALO_MILISEGUNDOS = 1000 / 60;
+public final class BucleJuego {
+    public static final int CUADROS_POR_SEGUNDO_OBJETIVO = 60;
+    private static final double PASO_FIJO = 1.0 / CUADROS_POR_SEGUNDO_OBJETIVO;
+    private static final double DELTA_MAXIMO = 0.25;
+
+    private final Jugador jugador;
+    private final EntornoPrueba entorno;
+    private final GestorMovimientos gestor;
     private final PanelJuego panel;
     private final Timer temporizador;
-    private long instanteAnterior;
-    private long inicioContadorFotogramas;
-    private int fotogramasContados;
 
-    public BucleJuego(PanelJuego panel) {
+    private long instanteAnterior;
+    private double acumulador;
+    private double tiempoContado;
+    private int cuadrosContados;
+
+    public BucleJuego(Jugador jugador, EntornoPrueba entorno,
+            GestorMovimientos gestor, PanelJuego panel) {
+        this.jugador = jugador;
+        this.entorno = entorno;
+        this.gestor = gestor;
         this.panel = panel;
-        temporizador = new Timer(INTERVALO_MILISEGUNDOS, evento -> procesarFotograma());
-        temporizador.setCoalesce(true);
+        temporizador = new Timer(1000 / CUADROS_POR_SEGUNDO_OBJETIVO, evento -> avanzar());
     }
 
     public void iniciar() {
         instanteAnterior = System.nanoTime();
-        inicioContadorFotogramas = instanteAnterior;
         temporizador.start();
     }
 
@@ -26,18 +38,25 @@ public class BucleJuego {
         temporizador.stop();
     }
 
-    private void procesarFotograma() {
-        long instanteActual = System.nanoTime();
-        double deltaSegundos = Math.min(0.1, (instanteActual - instanteAnterior) / 1_000_000_000.0);
-        instanteAnterior = instanteActual;
-        panel.actualizar(deltaSegundos);
-        panel.repaint();
+    private void avanzar() {
+        long ahora = System.nanoTime();
+        double delta = Math.min((ahora - instanteAnterior) / 1_000_000_000.0, DELTA_MAXIMO);
+        instanteAnterior = ahora;
+        acumulador += delta;
+        tiempoContado += delta;
 
-        fotogramasContados++;
-        if (instanteActual - inicioContadorFotogramas >= 1_000_000_000L) {
-            panel.establecerFotogramasPorSegundo(fotogramasContados);
-            fotogramasContados = 0;
-            inicioContadorFotogramas = instanteActual;
+        while (acumulador >= PASO_FIJO) {
+            gestor.actualizar(PASO_FIJO);
+            jugador.actualizar(PASO_FIJO, entorno);
+            acumulador -= PASO_FIJO;
+            cuadrosContados++;
         }
+
+        if (tiempoContado >= 1) {
+            panel.establecerCuadrosPorSegundo((int) Math.round(cuadrosContados / tiempoContado));
+            cuadrosContados = 0;
+            tiempoContado = 0;
+        }
+        panel.repaint();
     }
 }
