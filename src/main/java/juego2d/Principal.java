@@ -9,7 +9,7 @@ import juego2d.entidades.Jugador;
 import juego2d.entorno.EntornoPrueba;
 import juego2d.nucleo.BucleJuego;
 import juego2d.nucleo.EntradaTeclado;
-import juego2d.nucleo.GestorMovimientos;
+import juego2d.nucleo.GestorTemas;
 import juego2d.nucleo.PanelJuego;
 
 public final class Principal {
@@ -25,18 +25,18 @@ public final class Principal {
     }
 
     private static void iniciarJuego() {
-        EntornoPrueba entorno = new EntornoPrueba();
+        GestorTemas gestorTemas = new GestorTemas();
+        EntornoPrueba entorno = gestorTemas.obtenerEntorno();
         Jugador jugador = new Jugador();
-        GestorMovimientos gestor = new GestorMovimientos(jugador, entorno);
         PanelJuego panel = new PanelJuego(jugador, entorno);
-        JFrame ventana = new JFrame("Juego 2D - Método Fábrica");
-        BucleJuego bucle = new BucleJuego(jugador, entorno, gestor, panel);
+        JFrame ventana = new JFrame("Juego 2D - Fábrica abstracta");
+        BucleJuego bucle = new BucleJuego(jugador, entorno, panel);
 
         ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         ventana.setResizable(false);
         ventana.setContentPane(panel);
-        new EntradaTeclado().instalar(panel, gestor, panel::alternarCajas,
-                jugador::reiniciar, () -> {
+        new EntradaTeclado().instalar(panel, jugador, entorno, gestorTemas,
+                panel::alternarCajas, jugador::reiniciar, () -> {
                     bucle.detener();
                     ventana.dispose();
                 });
@@ -49,6 +49,7 @@ public final class Principal {
         ventana.pack();
         ventana.setLocationRelativeTo(null);
         ventana.setVisible(true);
+        panel.requestFocusInWindow();
         bucle.iniciar();
         System.out.println("Juego 2D iniciado. Usa A/D o las flechas para moverte.");
     }
