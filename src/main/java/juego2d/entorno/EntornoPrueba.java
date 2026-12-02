@@ -1,30 +1,29 @@
 package juego2d.entorno;
 
+import java.util.ArrayList;
+import java.util.List;
 import juego2d.fabricas.FabricaObstaculo;
 import juego2d.fabricas.FabricaPlataforma;
 import juego2d.fabricas.FabricaSuelo;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class EntornoPrueba {
+public final class EntornoPrueba {
     private final List<ElementoEntorno> elementos;
 
     public EntornoPrueba() {
         FabricaSuelo fabricaSuelo = new FabricaSuelo();
         FabricaPlataforma fabricaPlataforma = new FabricaPlataforma();
         FabricaObstaculo fabricaObstaculo = new FabricaObstaculo();
-        List<ElementoEntorno> nivel = new ArrayList<>();
+        List<ElementoEntorno> construidos = new ArrayList<>();
 
-        nivel.add(fabricaSuelo.construir(0, 500, 1600, 40));
-        nivel.add(fabricaPlataforma.construir(110, 425, 120, 18));
-        nivel.add(fabricaPlataforma.construir(380, 350, 130, 18));
-        nivel.add(fabricaPlataforma.construir(650, 275, 140, 18));
-        nivel.add(fabricaPlataforma.construir(930, 200, 150, 18));
-        nivel.add(fabricaObstaculo.construir(250, 460, 32, 40));
-        nivel.add(fabricaObstaculo.construir(490, 445, 42, 55));
-        nivel.add(fabricaObstaculo.construir(690, 440, 120, 20));
-        elementos = List.copyOf(nivel);
+        construidos.add(fabricaSuelo.construir(0, 492, 960, 48));
+        construidos.add(fabricaPlataforma.construir(160, 412, 112, 16));
+        construidos.add(fabricaPlataforma.construir(370, 345, 124, 16));
+        construidos.add(fabricaPlataforma.construir(555, 278, 124, 16));
+        construidos.add(fabricaPlataforma.construir(760, 211, 150, 16));
+        construidos.add(fabricaObstaculo.construir(265, 460, 35, 32));
+        construidos.add(fabricaObstaculo.construir(445, 438, 30, 54));
+        construidos.add(fabricaObstaculo.construir(620, 444, 128, 20));
+        elementos = List.copyOf(construidos);
     }
 
     public List<ElementoEntorno> obtenerElementos() {
