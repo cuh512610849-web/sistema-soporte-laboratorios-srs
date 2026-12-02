@@ -1,38 +1,33 @@
 package juego2d.entidades;
 
-import juego2d.entorno.ElementoEntorno;
-import juego2d.entorno.EntornoPrueba;
-
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
+import juego2d.entorno.ElementoEntorno;
+import juego2d.entorno.EntornoPrueba;
 
-public class Jugador {
-    public static final double ANCHO_JUGADOR = 30;
-    public static final double ALTO_JUGADOR = 50;
-    public static final double VELOCIDAD_CAMINAR = 220;
-    public static final double MULTIPLICADOR_CORRER = 1.8;
-    public static final double VELOCIDAD_AGACHADO = 90;
-    public static final double IMPULSO_SALTO = 520;
-    public static final double GRAVEDAD = 1450;
+public final class Jugador {
+    public static final double VELOCIDAD_CAMINAR = 230;
+    public static final double VELOCIDAD_AGACHADO = 100;
+    public static final double MULTIPLICADOR_CARRERA = 1.8;
+    public static final double IMPULSO_SALTO = 430;
+    public static final double GRAVEDAD = 1350;
     public static final double VELOCIDAD_MAXIMA_CAIDA = 900;
+    public static final int ANCHO = 32;
+    public static final int ALTURA_NORMAL = 48;
+    public static final int ALTURA_AGACHADO = ALTURA_NORMAL / 2;
+    public static final int ANCHO_VENTANA = 960;
 
-    private static final Color COLOR_JUGADOR = new Color(55, 119, 205);
-    private final double ancho = ANCHO_JUGADOR;
-    private double alto = ALTO_JUGADOR;
-    private double x;
-    private double y;
+    private static final Color COLOR = new Color(65, 125, 210);
+
+    private double x = 60;
+    private double y = 400;
     private double velocidadX;
     private double velocidadY;
     private boolean enSuelo;
     private boolean agachado;
     private boolean corriendo;
     private int direccionHorizontal;
-
-    public Jugador(double x, double y) {
-        this.x = x;
-        this.y = y;
-    }
 
     public double obtenerX() {
         return x;
@@ -51,11 +46,11 @@ public class Jugador {
     }
 
     public double obtenerAncho() {
-        return ancho;
+        return ANCHO;
     }
 
     public double obtenerAlto() {
-        return alto;
+        return agachado ? ALTURA_AGACHADO : ALTURA_NORMAL;
     }
 
     public boolean estaEnSuelo() {
@@ -70,154 +65,154 @@ public class Jugador {
         return corriendo;
     }
 
+    public int obtenerDireccionHorizontal() {
+        return direccionHorizontal;
+    }
+
     public Rectangle2D.Double obtenerLimites() {
-        return new Rectangle2D.Double(x, y, ancho, alto);
+        return new Rectangle2D.Double(x, y, obtenerAncho(), obtenerAlto());
     }
 
-    public void establecerDireccionHorizontal(int direccion) {
-        direccionHorizontal = Integer.compare(direccion, 0);
+    public void establecerDireccionHorizontal(int direccionHorizontal) {
+        this.direccionHorizontal = Integer.compare(direccionHorizontal, 0);
     }
 
-    public void aplicarCaminar() {
-        corriendo = false;
-        velocidadX = agachado
-                ? direccionHorizontal * VELOCIDAD_AGACHADO
-                : direccionHorizontal * VELOCIDAD_CAMINAR;
+    public void establecerVelocidadX(double velocidadX) {
+        this.velocidadX = velocidadX;
     }
 
-    public void aplicarCorrer() {
-        corriendo = !agachado && direccionHorizontal != 0;
-        velocidadX = agachado
-                ? direccionHorizontal * VELOCIDAD_AGACHADO
-                : direccionHorizontal * VELOCIDAD_CAMINAR * MULTIPLICADOR_CORRER;
+    public void establecerVelocidadY(double velocidadY) {
+        this.velocidadY = velocidadY;
     }
 
-    public void detenerMovimientoHorizontal() {
-        direccionHorizontal = 0;
+    public void establecerEnSuelo(boolean enSuelo) {
+        this.enSuelo = enSuelo;
+    }
+
+    public void establecerCorriendo(boolean corriendo) {
+        this.corriendo = corriendo;
+    }
+
+    public void colocarEn(double x, double y) {
+        this.x = x;
+        this.y = y;
         velocidadX = 0;
-        corriendo = false;
+        velocidadY = 0;
+        enSuelo = false;
     }
 
-    public void aplicarSalto() {
-        if (enSuelo) {
-            velocidadY = -IMPULSO_SALTO;
-            enSuelo = false;
+    public void agacharse() {
+        if (!agachado) {
+            y += ALTURA_NORMAL - ALTURA_AGACHADO;
+            agachado = true;
         }
-    }
-
-    public void aplicarAgacharse() {
-        if (agachado) {
-            return;
-        }
-        alto = ALTO_JUGADOR / 2;
-        y += ALTO_JUGADOR - alto;
-        agachado = true;
         corriendo = false;
-        if (Math.abs(velocidadX) > VELOCIDAD_AGACHADO) {
-            velocidadX = Math.copySign(VELOCIDAD_AGACHADO, velocidadX);
-        }
     }
 
     public void intentarLevantarse(EntornoPrueba entorno) {
         if (!agachado) {
             return;
         }
-        double yDePie = y - (ALTO_JUGADOR - alto);
-        Rectangle2D.Double limitesDePie =
-                new Rectangle2D.Double(x, yDePie, ancho, ALTO_JUGADOR);
-        if (colisionaConEntorno(limitesDePie, entorno)) {
-            return;
+        double yDePie = y - (ALTURA_NORMAL - ALTURA_AGACHADO);
+        Rectangle2D.Double limitesDePie = new Rectangle2D.Double(x, yDePie, ANCHO, ALTURA_NORMAL);
+        if (!colisionaConSolido(limitesDePie, entorno)) {
+            y = yDePie;
+            agachado = false;
         }
-        y = yDePie;
-        alto = ALTO_JUGADOR;
-        agachado = false;
     }
 
     public void actualizar(double deltaSegundos, EntornoPrueba entorno) {
         if (deltaSegundos <= 0) {
             return;
         }
-        int cantidadPasos = (int) Math.ceil(deltaSegundos * 60);
-        double deltaPaso = deltaSegundos / cantidadPasos;
-        for (int paso = 0; paso < cantidadPasos; paso++) {
-            actualizarPaso(deltaPaso, entorno);
-        }
+
+        velocidadY = Math.min(velocidadY + GRAVEDAD * deltaSegundos, VELOCIDAD_MAXIMA_CAIDA);
+        moverEnX(deltaSegundos, entorno);
+        moverEnY(deltaSegundos, entorno);
     }
 
-    private void actualizarPaso(double deltaSegundos, EntornoPrueba entorno) {
-        velocidadY = Math.min(VELOCIDAD_MAXIMA_CAIDA, velocidadY + GRAVEDAD * deltaSegundos);
-
-        x += velocidadX * deltaSegundos;
-        resolverColisionesHorizontales(entorno);
-
-        y += velocidadY * deltaSegundos;
-        enSuelo = false;
-        resolverColisionesVerticales(entorno);
-    }
-
-    public void restablecer(double posicionX, double posicionY) {
-        x = posicionX;
-        y = posicionY;
+    public void reiniciar() {
+        x = 60;
+        y = 400;
         velocidadX = 0;
         velocidadY = 0;
         enSuelo = false;
         agachado = false;
         corriendo = false;
         direccionHorizontal = 0;
-        alto = ALTO_JUGADOR;
     }
 
-    public void dibujar(Graphics2D graficos, boolean mostrarColisiones) {
-        graficos.setColor(COLOR_JUGADOR);
-        graficos.fill(obtenerLimites());
-        if (mostrarColisiones) {
+    public void dibujar(Graphics2D graficos, boolean mostrarCajas) {
+        Rectangle2D.Double limites = obtenerLimites();
+        graficos.setColor(COLOR);
+        graficos.fill(limites);
+        if (mostrarCajas) {
             graficos.setColor(Color.YELLOW);
-            graficos.draw(obtenerLimites());
+            graficos.draw(limites);
         }
     }
 
-    private void resolverColisionesHorizontales(EntornoPrueba entorno) {
-        Rectangle2D.Double limitesJugador = obtenerLimites();
+    private void moverEnX(double deltaSegundos, EntornoPrueba entorno) {
+        double xAnterior = x;
+        x += velocidadX * deltaSegundos;
+        x = Math.max(0, Math.min(x, ANCHO_VENTANA - ANCHO));
+        Rectangle2D.Double limites = obtenerLimites();
         for (ElementoEntorno elemento : entorno.obtenerElementos()) {
             if (!elemento.esSolido()) {
                 continue;
             }
-            Rectangle2D.Double limitesElemento = elemento.obtenerLimites();
-            if (!limitesJugador.intersects(limitesElemento)) {
+            Rectangle2D.Double bloque = elemento.obtenerLimites();
+            boolean seCruzaVerticalmente = limites.y < bloque.getMaxY()
+                    && limites.getMaxY() > bloque.y;
+            boolean colisionaAlAvanzar = velocidadX > 0
+                    && xAnterior + ANCHO <= bloque.x
+                    && x + ANCHO > bloque.x;
+            boolean colisionaAlRetroceder = velocidadX < 0
+                    && xAnterior >= bloque.getMaxX()
+                    && x < bloque.getMaxX();
+            if (!seCruzaVerticalmente || (!limites.intersects(bloque)
+                    && !colisionaAlAvanzar && !colisionaAlRetroceder)) {
                 continue;
             }
             if (velocidadX > 0) {
-                x = limitesElemento.x - ancho;
+                x = bloque.x - ANCHO;
             } else if (velocidadX < 0) {
-                x = limitesElemento.getMaxX();
+                x = bloque.getMaxX();
             }
-            velocidadX = 0;
-            limitesJugador = obtenerLimites();
+            limites = obtenerLimites();
         }
     }
 
-    private void resolverColisionesVerticales(EntornoPrueba entorno) {
-        Rectangle2D.Double limitesJugador = obtenerLimites();
+    private void moverEnY(double deltaSegundos, EntornoPrueba entorno) {
+        double yAnterior = y;
+        double bordeInferiorAnterior = yAnterior + obtenerAlto();
+        y += velocidadY * deltaSegundos;
+        enSuelo = false;
+        Rectangle2D.Double limites = obtenerLimites();
+
         for (ElementoEntorno elemento : entorno.obtenerElementos()) {
             if (!elemento.esSolido()) {
                 continue;
             }
-            Rectangle2D.Double limitesElemento = elemento.obtenerLimites();
-            if (!limitesJugador.intersects(limitesElemento)) {
+            Rectangle2D.Double bloque = elemento.obtenerLimites();
+            if (x + ANCHO <= bloque.x || x >= bloque.getMaxX()) {
                 continue;
             }
-            if (velocidadY >= 0) {
-                y = limitesElemento.y - alto;
+            if (velocidadY >= 0 && bordeInferiorAnterior <= bloque.y
+                    && limites.getMaxY() >= bloque.y) {
+                y = bloque.y - obtenerAlto();
+                velocidadY = 0;
                 enSuelo = true;
-            } else {
-                y = limitesElemento.getMaxY();
+            } else if (velocidadY < 0 && yAnterior >= bloque.getMaxY()
+                    && y <= bloque.getMaxY()) {
+                y = bloque.getMaxY();
+                velocidadY = 0;
             }
-            velocidadY = 0;
-            limitesJugador = obtenerLimites();
+            limites = obtenerLimites();
         }
     }
 
-    private boolean colisionaConEntorno(Rectangle2D limites, EntornoPrueba entorno) {
+    private boolean colisionaConSolido(Rectangle2D.Double limites, EntornoPrueba entorno) {
         for (ElementoEntorno elemento : entorno.obtenerElementos()) {
             if (elemento.esSolido() && limites.intersects(elemento.obtenerLimites())) {
                 return true;
