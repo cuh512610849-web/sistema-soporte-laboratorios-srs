@@ -2,7 +2,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>juego2d</groupId>
-    <artifactId>juego2d-factory-method</artifactId>
+    <artifactId>juego2d-abstract-factory</artifactId>
     <version>1.0-SNAPSHOT</version>
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
