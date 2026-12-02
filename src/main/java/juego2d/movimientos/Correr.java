@@ -2,7 +2,7 @@ package juego2d.movimientos;
 
 import juego2d.entidades.Jugador;
 
-public class Correr implements Movimiento {
+public final class Correr implements Movimiento {
     @Override
     public String obtenerNombre() {
         return "Correr";
@@ -10,6 +10,12 @@ public class Correr implements Movimiento {
 
     @Override
     public void ejecutar(Jugador jugador, double deltaSegundos) {
-        jugador.aplicarCorrer();
+        int direccion = jugador.obtenerDireccionHorizontal();
+        boolean puedeCorrer = !jugador.estaAgachado() && direccion != 0;
+        double velocidad = puedeCorrer
+                ? Jugador.VELOCIDAD_CAMINAR * Jugador.MULTIPLICADOR_CARRERA
+                : jugador.estaAgachado() ? Jugador.VELOCIDAD_AGACHADO : Jugador.VELOCIDAD_CAMINAR;
+        jugador.establecerVelocidadX(direccion * velocidad);
+        jugador.establecerCorriendo(puedeCorrer);
     }
 }

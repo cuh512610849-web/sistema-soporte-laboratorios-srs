@@ -2,7 +2,7 @@ package juego2d.movimientos;
 
 import juego2d.entidades.Jugador;
 
-public class Saltar implements Movimiento {
+public final class Saltar implements Movimiento {
     @Override
     public String obtenerNombre() {
         return "Saltar";
@@ -10,6 +10,9 @@ public class Saltar implements Movimiento {
 
     @Override
     public void ejecutar(Jugador jugador, double deltaSegundos) {
-        jugador.aplicarSalto();
+        if (jugador.estaEnSuelo()) {
+            jugador.establecerVelocidadY(-Jugador.IMPULSO_SALTO);
+            jugador.establecerEnSuelo(false);
+        }
     }
 }
