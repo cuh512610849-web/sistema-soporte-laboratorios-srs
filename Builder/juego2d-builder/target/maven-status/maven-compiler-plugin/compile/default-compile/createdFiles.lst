@@ -1,0 +1,12 @@
+juego2d\director\DirectorPersonajes.class
+juego2d\Principal.class
+juego2d\modelo\ConstructorPersonaje.class
+juego2d\modelo\Personaje.class
+juego2d\entrada\ControlTeclado.class
+juego2d\modelo\Plataforma.class
+juego2d\motor\MotorFisica.class
+juego2d\vista\VentanaJuego.class
+juego2d\modelo\ConstructorEscenario.class
+juego2d\director\DirectorEscenarios.class
+juego2d\modelo\Escenario.class
+juego2d\vista\PanelJuego.class
