@@ -6,7 +6,7 @@ import juego2d.movimientos.Movimiento;
 public abstract class FabricaMovimiento {
     protected abstract Movimiento crearMovimiento();
 
-    public void aplicarMovimiento(Jugador jugador, double deltaSegundos) {
+    public final void aplicarMovimiento(Jugador jugador, double deltaSegundos) {
         crearMovimiento().ejecutar(jugador, deltaSegundos);
     }
 }
