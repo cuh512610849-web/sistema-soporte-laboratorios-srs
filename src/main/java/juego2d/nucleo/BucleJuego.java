@@ -11,7 +11,6 @@ public final class BucleJuego {
 
     private final Jugador jugador;
     private final EntornoPrueba entorno;
-    private final GestorMovimientos gestor;
     private final PanelJuego panel;
     private final Timer temporizador;
 
@@ -20,11 +19,9 @@ public final class BucleJuego {
     private double tiempoContado;
     private int cuadrosContados;
 
-    public BucleJuego(Jugador jugador, EntornoPrueba entorno,
-            GestorMovimientos gestor, PanelJuego panel) {
+    public BucleJuego(Jugador jugador, EntornoPrueba entorno, PanelJuego panel) {
         this.jugador = jugador;
         this.entorno = entorno;
-        this.gestor = gestor;
         this.panel = panel;
         temporizador = new Timer(1000 / CUADROS_POR_SEGUNDO_OBJETIVO, evento -> avanzar());
     }
@@ -46,7 +43,6 @@ public final class BucleJuego {
         tiempoContado += delta;
 
         while (acumulador >= PASO_FIJO) {
-            gestor.actualizar(PASO_FIJO);
             jugador.actualizar(PASO_FIJO, entorno);
             acumulador -= PASO_FIJO;
             cuadrosContados++;
