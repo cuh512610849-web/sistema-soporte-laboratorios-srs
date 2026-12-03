@@ -58,6 +58,14 @@ public class RegistroPrototipos {
      */
     public boolean existe(String clave) { return prototipos.containsKey(clave); }
 
+    /**
+     * Obtiene la referencia interna guardada para la comparación de prototipos.
+     *
+     * @param clave clave registrada
+     * @return prototipo original guardado o null si no existe
+     */
+    public Enemigo getPrototipo(String clave) { return prototipos.get(clave); }
+
     /** @return conjunto inmodificable de claves */
     public Set<String> getClaves() { return Collections.unmodifiableSet(prototipos.keySet()); }
 
