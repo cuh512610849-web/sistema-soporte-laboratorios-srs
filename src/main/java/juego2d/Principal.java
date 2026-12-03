@@ -1,56 +1,54 @@
 package juego2d;
 
-import java.awt.GraphicsEnvironment;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import javax.swing.JFrame;
+import juego2d.demo.DemostracionPrototype;
+import juego2d.prototipo.CatalogoEnemigos;
+import juego2d.prototipo.RegistroPrototipos;
+import juego2d.vista.VentanaJuego;
+
 import javax.swing.SwingUtilities;
-import juego2d.entidades.Jugador;
-import juego2d.entorno.EntornoPrueba;
-import juego2d.nucleo.BucleJuego;
-import juego2d.nucleo.EntradaTeclado;
-import juego2d.nucleo.GestorTemas;
-import juego2d.nucleo.PanelJuego;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
-public final class Principal {
-    private Principal() {
-    }
-
+/**
+ * Cliente principal que arranca la demostración o la ventana del juego.
+ * Construye una vez el registro inicial y controla el modo --demo.
+ */
+public class Principal {
+    /**
+     * Punto de entrada de la aplicación.
+     *
+     * @param argumentos argumentos de línea de comandos
+     */
     public static void main(String[] argumentos) {
-        if (GraphicsEnvironment.isHeadless()) {
-            System.out.println("No se puede abrir la ventana en un entorno sin pantalla.");
-            return;
+        System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
+        imprimirBienvenida();
+        RegistroPrototipos registro = CatalogoEnemigos.crearRegistroInicial();
+        if (argumentos.length == 1 && "--demo".equals(argumentos[0])) {
+            try {
+                DemostracionPrototype demostracion = new DemostracionPrototype(registro);
+                demostracion.ejecutar();
+                System.out.println("Código de salida: 0");
+                System.exit(0);
+            } catch (RuntimeException excepcion) {
+                System.err.println("Error: " + excepcion.getMessage());
+                System.exit(1);
+            }
         }
-        SwingUtilities.invokeLater(Principal::iniciarJuego);
+
+        // La instancia construida arriba se conserva por el ciclo de la aplicación.
+        // La ventana obtiene su propio registro para mantener el flujo del panel.
+        if (registro.getClaves().size() != 3) {
+            System.err.println("Error: no se pudo inicializar el catálogo");
+            System.exit(1);
+        }
+        new DemostracionPrototype(registro).ejecutar();
+        SwingUtilities.invokeLater(() -> new VentanaJuego().mostrar());
     }
 
-    private static void iniciarJuego() {
-        GestorTemas gestorTemas = new GestorTemas();
-        EntornoPrueba entorno = gestorTemas.obtenerEntorno();
-        Jugador jugador = new Jugador();
-        PanelJuego panel = new PanelJuego(jugador, entorno);
-        JFrame ventana = new JFrame("Juego 2D - Fábrica abstracta");
-        BucleJuego bucle = new BucleJuego(jugador, entorno, panel);
-
-        ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        ventana.setResizable(false);
-        ventana.setContentPane(panel);
-        new EntradaTeclado().instalar(panel, jugador, entorno, gestorTemas,
-                panel::alternarCajas, jugador::reiniciar, () -> {
-                    bucle.detener();
-                    ventana.dispose();
-                });
-        ventana.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosed(WindowEvent evento) {
-                bucle.detener();
-            }
-        });
-        ventana.pack();
-        ventana.setLocationRelativeTo(null);
-        ventana.setVisible(true);
-        panel.requestFocusInWindow();
-        bucle.iniciar();
-        System.out.println("Juego 2D iniciado. Usa A/D o las flechas para moverte.");
+    /** Imprime el mensaje de bienvenida y los controles disponibles. */
+    private static void imprimirBienvenida() {
+        System.out.println("Bienvenido a Juego 2D — Prototype");
+        System.out.println("Controles: A/D o flechas, Espacio/W/arriba para saltar, R reinicia");
+        System.out.println("1/2/3 crean enemigos, M modifica, V elimina, D demuestra, Esc sale");
     }
 }
