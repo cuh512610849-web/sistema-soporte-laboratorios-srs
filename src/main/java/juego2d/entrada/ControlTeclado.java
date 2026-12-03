@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ControlTeclado extends KeyAdapter {
     private final Set<Integer> teclas = ConcurrentHashMap.newKeySet();
     private final Set<Integer> saltosPendientes = ConcurrentHashMap.newKeySet();
+    private final Set<Integer> teclasDeSaltoPresionadas = ConcurrentHashMap.newKeySet();
 
     /** Registra una tecla presionada y marca su salto si corresponde. */
     @Override
@@ -19,7 +20,9 @@ public class ControlTeclado extends KeyAdapter {
         teclas.add(evento.getKeyCode());
         int codigo = evento.getKeyCode();
         if (codigo == KeyEvent.VK_SPACE || codigo == KeyEvent.VK_W || codigo == KeyEvent.VK_UP) {
-            saltosPendientes.add(codigo);
+            if (teclasDeSaltoPresionadas.add(codigo)) {
+                saltosPendientes.add(codigo);
+            }
         }
     }
 
@@ -29,7 +32,7 @@ public class ControlTeclado extends KeyAdapter {
         teclas.remove(evento.getKeyCode());
         int codigo = evento.getKeyCode();
         if (codigo == KeyEvent.VK_SPACE || codigo == KeyEvent.VK_W || codigo == KeyEvent.VK_UP) {
-            // Se mantiene el conjunto hasta consumirlo para procesar exactamente un salto.
+            teclasDeSaltoPresionadas.remove(codigo);
         }
     }
 
