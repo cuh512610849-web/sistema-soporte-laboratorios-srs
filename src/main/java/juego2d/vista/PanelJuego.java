@@ -34,7 +34,7 @@ public class PanelJuego extends JPanel {
     private final Jugador jugador = new Jugador(
             escenario.getInicioJugadorX(), escenario.getInicioJugadorY());
     private final MotorFisica motor = new MotorFisica();
-    private final RegistroPrototipos registro = CatalogoEnemigos.crearRegistroInicial();
+    private final RegistroPrototipos registro;
     private final List<Enemigo> enemigos = new ArrayList<>();
     private final Random aleatorio = new Random();
     private final ControlTeclado control = new ControlTeclado();
@@ -43,7 +43,11 @@ public class PanelJuego extends JPanel {
     private Timer temporizador;
 
     /** Construye el panel y registra sus controles especiales. */
-    public PanelJuego() {
+    public PanelJuego(RegistroPrototipos registro) {
+        if (registro == null) {
+            throw new IllegalArgumentException("El registro no puede ser nulo");
+        }
+        this.registro = registro;
         setBackground(escenario.getColorFondo());
         setFocusable(true);
         addKeyListener(control);

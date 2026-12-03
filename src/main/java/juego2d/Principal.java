@@ -35,14 +35,13 @@ public class Principal {
             }
         }
 
-        // La instancia construida arriba se conserva por el ciclo de la aplicación.
-        // La ventana obtiene su propio registro para mantener el flujo del panel.
+        // Se reutiliza la misma instancia del registro en la demostración y la ventana.
         if (registro.getClaves().size() != 3) {
             System.err.println("Error: no se pudo inicializar el catálogo");
             System.exit(1);
         }
         new DemostracionPrototype(registro).ejecutar();
-        SwingUtilities.invokeLater(() -> new VentanaJuego().mostrar());
+        SwingUtilities.invokeLater(() -> new VentanaJuego(registro).mostrar());
     }
 
     /** Imprime el mensaje de bienvenida y los controles disponibles. */

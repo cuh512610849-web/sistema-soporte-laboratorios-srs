@@ -1,5 +1,6 @@
 package juego2d.vista;
 
+import juego2d.prototipo.RegistroPrototipos;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import java.awt.event.KeyEvent;
@@ -13,9 +14,12 @@ public class VentanaJuego extends JFrame {
     /**
      * Crea la ventana y configura su panel de juego.
      */
-    public VentanaJuego() {
+    public VentanaJuego(RegistroPrototipos registro) {
         super("Juego 2D — Prototype");
-        PanelJuego panel = new PanelJuego();
+        if (registro == null) {
+            throw new IllegalArgumentException("El registro no puede ser nulo");
+        }
+        PanelJuego panel = new PanelJuego(registro);
         setContentPane(panel);
         setSize(960, 540);
         setResizable(false);
