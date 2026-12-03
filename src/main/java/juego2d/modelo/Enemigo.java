@@ -144,10 +144,10 @@ public class Enemigo implements Prototipo<Enemigo> {
         double centroEnemigo = x + ancho / 2.0;
         double centroJugador = xJugador + 16.0;
         double distanciaHorizontal = Math.abs(centroJugador - centroEnemigo);
-        if (estado == EstadoEnemigo.ACERCARSE) {
-            if (distanciaHorizontal <= configuracion.getDistanciaMinima()) {
-                estado = EstadoEnemigo.QUIETO;
-            } else if (centroJugador < centroEnemigo) {
+        if (distanciaHorizontal <= configuracion.getDistanciaMinima()) {
+            estado = EstadoEnemigo.QUIETO;
+        } else if (estado == EstadoEnemigo.ACERCARSE) {
+            if (centroJugador < centroEnemigo) {
                 x -= configuracion.getVelocidadAcercamiento() * dt;
             } else {
                 x += configuracion.getVelocidadAcercamiento() * dt;
