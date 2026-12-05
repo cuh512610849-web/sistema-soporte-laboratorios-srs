@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: juego2d.motor.MotorFisicaTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in juego2d.motor.MotorFisicaTest
