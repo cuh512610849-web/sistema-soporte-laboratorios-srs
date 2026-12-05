@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1300" viewBox="0 0 1120 1300">
+  <style>
+    text { font-family: Arial, sans-serif; fill: #172033; font-size: 15px; }
+    .titulo { font-size: 23px; font-weight: bold; }
+    .actor { fill: #eef6ff; stroke: #1769aa; stroke-width: 2; }
+    .linea { stroke: #72809a; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .mensaje { stroke: #344563; stroke-width: 2; fill: none; }
+    .respuesta { stroke: #1769aa; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+    .nota { fill: #fff8df; stroke: #b98500; stroke-width: 1.5; }
+  </style>
+  <text class="titulo" x="30" y="38">Secuencia: victoria y comparación del récord</text>
+
+  <rect class="actor" x="35" y="70" width="145" height="55" rx="8"/>
+  <text x="57" y="103">Principal</text>
+  <rect class="actor" x="235" y="70" width="160" height="55" rx="8"/>
+  <text x="257" y="103">PanelJuego</text>
+  <rect class="actor" x="470" y="70" width="175" height="55" rx="8"/>
+  <text x="488" y="103">ServicioRecords</text>
+  <rect class="actor" x="720" y="70" width="185" height="55" rx="8"/>
+  <text x="737" y="103">AlmacenRecords</text>
+  <rect class="actor" x="970" y="70" width="130" height="55" rx="8"/>
+  <text x="984" y="103">Properties</text>
+
+  <path class="linea" d="M107 125 L107 650"/>
+  <path class="linea" d="M315 125 L315 650"/>
+  <path class="linea" d="M557 125 L557 650"/>
+  <path class="linea" d="M812 125 L812 650"/>
+  <path class="linea" d="M1035 125 L1035 650"/>
+
+  <path class="mensaje" d="M107 165 L315 165" marker-end="url(#flecha)"/>
+  <text x="125" y="153">inyecta servicio al iniciar</text>
+  <path class="mensaje" d="M315 225 L315 260"/>
+  <text x="327" y="239">inicia cronómetro monotónico</text>
+  <path class="mensaje" d="M315 300 L315 335"/>
+  <text x="327" y="319">golpe final: jefe queda sin vida</text>
+  <path class="mensaje" d="M315 365 L557 365" marker-end="url(#flecha)"/>
+  <text x="332" y="352">registrarVictoria(nombre, ms)</text>
+  <path class="mensaje" d="M557 410 L812 410" marker-end="url(#flecha)"/>
+  <text x="573" y="397">leerMejorTiempo(nombre)</text>
+  <path class="mensaje" d="M812 450 L1035 450" marker-end="url(#flecha)"/>
+  <text x="828" y="437">carga propiedades UTF-8</text>
+  <path class="respuesta" d="M1035 480 L812 480" marker-end="url(#flechaAzul)"/>
+  <text x="840" y="469">tiempo previo / vacío</text>
+
+  <rect class="nota" x="470" y="505" width="415" height="112" rx="8"/>
+  <text x="490" y="532">Alternativa: no existe récord o ms &lt; mejor tiempo.</text>
+  <text x="490" y="561">Servicio -> Almacén: guardarMejorTiempo(nombre, ms).</text>
+  <text x="490" y="590">Se devuelve true y se muestra «¡Nuevo récord!»;</text>
+  <text x="490" y="613">si no mejora, se conserva el registro y devuelve false.</text>
+  <path class="respuesta" d="M557 630 L315 630" marker-end="url(#flechaAzul)"/>
+  <text x="328" y="619">resultado; una sola comparación por victoria</text>
+
+  <text class="titulo" x="30" y="710">Caso de uso: ciclo de ataques y reinicio</text>
+  <rect class="actor" x="25" y="735" width="150" height="52" rx="8"/>
+  <text x="47" y="767">Jugador</text>
+  <rect class="actor" x="220" y="735" width="185" height="52" rx="8"/>
+  <text x="242" y="767">PanelJuego</text>
+  <rect class="actor" x="450" y="735" width="190" height="52" rx="8"/>
+  <text x="468" y="767">AtaqueJefe</text>
+  <rect class="actor" x="685" y="735" width="205" height="52" rx="8"/>
+  <text x="700" y="767">ProyectilJefe</text>
+  <rect class="actor" x="955" y="735" width="145" height="52" rx="8"/>
+  <text x="974" y="767">Jefe</text>
+
+  <path class="linea" d="M100 787 L100 1255"/>
+  <path class="linea" d="M312 787 L312 1255"/>
+  <path class="linea" d="M545 787 L545 1255"/>
+  <path class="linea" d="M787 787 L787 1255"/>
+  <path class="linea" d="M1027 787 L1027 1255"/>
+
+  <path class="mensaje" d="M312 820 L545 820" marker-end="url(#flecha)"/>
+  <text x="325" y="808">rafaga(5, dano, velocidad)</text>
+  <rect class="nota" x="220" y="838" width="510" height="48" rx="8"/>
+  <text x="238" y="868">Preparación de 400 ms; después emite cinco proyectiles dirigidos.</text>
+  <path class="mensaje" d="M312 910 L787 910" marker-end="url(#flecha)"/>
+  <text x="365" y="898">actualizar y dibujar</text>
+  <path class="respuesta" d="M787 950 L100 950" marker-end="url(#flechaAzul)"/>
+  <text x="350" y="938">movimiento y colisión; Jugador.recibirDano()</text>
+  <rect class="nota" x="220" y="972" width="510" height="48" rx="8"/>
+  <text x="238" y="1002">Descanso de 1200 ms; sigue anillo(12, dano, velocidad), separación 30°.</text>
+
+  <path class="mensaje" d="M312 1045 L100 1045" marker-end="url(#flecha)"/>
+  <text x="112" y="1033">aviso visual y trayectoria del disparo cargado</text>
+  <path class="mensaje" d="M312 1085 L545 1085" marker-end="url(#flecha)"/>
+  <text x="327" y="1073">disparoCargado(dano, velocidad, 1400)</text>
+  <path class="mensaje" d="M312 1125 L787 1125" marker-end="url(#flecha)"/>
+  <text x="365" y="1113">después de la preparación, emite un proyectil</text>
+  <path class="respuesta" d="M787 1165 L100 1165" marker-end="url(#flechaAzul)"/>
+  <text x="310" y="1153">movimiento y colisión; ciclo vuelve a RAFAGA</text>
+
+  <path class="mensaje" d="M100 1205 L312 1205" marker-end="url(#flecha)"/>
+  <text x="120" y="1193">R: reiniciar combate</text>
+  <path class="mensaje" d="M312 1240 L545 1240" marker-end="url(#flecha)"/>
+  <text x="328" y="1228">limpia proyectiles y restablece índice a RAFAGA</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#344563"/>
+    </marker>
+    <marker id="flechaAzul" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1769aa"/>
+    </marker>
+  </defs>
+</svg>

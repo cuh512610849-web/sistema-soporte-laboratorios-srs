@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1100" viewBox="0 0 1280 1100">
+  <style>
+    text { font-family: Arial, sans-serif; fill: #172033; font-size: 15px; }
+    .titulo { font-size: 23px; font-weight: bold; }
+    .caja { fill: #f7f9fc; stroke: #344563; stroke-width: 2; }
+    .interfaz { fill: #eef6ff; stroke: #1769aa; stroke-width: 2; }
+    .nota { fill: #fff8df; stroke: #b98500; stroke-width: 1.5; }
+    .linea { stroke: #344563; stroke-width: 2; fill: none; }
+    .dependencia { stroke: #1769aa; stroke-width: 2; stroke-dasharray: 7 5; fill: none; }
+  </style>
+  <text class="titulo" x="30" y="38">Récords de jefes — inyección de dependencias</text>
+
+  <rect class="caja" x="40" y="105" width="205" height="100" rx="8"/>
+  <text x="58" y="132" font-weight="bold">Principal</text>
+  <text x="58" y="158">main()</text>
+  <text x="58" y="183">compone las dependencias</text>
+
+  <rect class="caja" x="335" y="85" width="220" height="115" rx="8"/>
+  <text x="353" y="112" font-weight="bold">ServicioRecords</text>
+  <text x="353" y="140">- almacen: AlmacenRecords</text>
+  <text x="353" y="167">+ registrarVictoria(jefe, ms)</text>
+
+  <rect class="interfaz" x="700" y="70" width="285" height="120" rx="8"/>
+  <text x="718" y="97" font-weight="bold">«interfaz» AlmacenRecords</text>
+  <text x="718" y="126">+ leerMejorTiempo(jefe): OptionalLong</text>
+  <text x="718" y="155">+ guardarMejorTiempo(jefe, ms): void</text>
+
+  <rect class="caja" x="660" y="275" width="190" height="100" rx="8"/>
+  <text x="678" y="303" font-weight="bold">AlmacenRecordsArchivo</text>
+  <text x="678" y="331">Properties en UTF-8</text>
+  <text x="678" y="355">Path inyectado</text>
+
+  <rect class="caja" x="865" y="275" width="150" height="100" rx="8"/>
+  <text x="883" y="303" font-weight="bold">AlmacenRecordsMemoria</text>
+  <text x="883" y="331">implementa interfaz</text>
+  <text x="883" y="355">Map</text>
+
+  <rect class="caja" x="335" y="300" width="220" height="110" rx="8"/>
+  <text x="353" y="328" font-weight="bold">VentanaJuego</text>
+  <text x="353" y="356">recibe ServicioRecords</text>
+  <text x="353" y="383">lo pasa al panel</text>
+
+  <rect class="caja" x="335" y="485" width="220" height="110" rx="8"/>
+  <text x="353" y="513" font-weight="bold">PanelJuego</text>
+  <text x="353" y="541">usa ServicioRecords</text>
+  <text x="353" y="568">mide y registra la victoria</text>
+
+  <rect class="nota" x="40" y="310" width="220" height="90" rx="8"/>
+  <text x="58" y="339">DemoInyeccion ejecuta</text>
+  <text x="58" y="365">el mismo caso con ambas</text>
+  <text x="58" y="389">implementaciones concretas.</text>
+
+  <path class="linea" d="M245 155 L335 145" marker-end="url(#flecha)"/>
+  <text x="258" y="130">crea + inyecta</text>
+  <path class="linea" d="M245 174 C285 230 290 332 335 350" marker-end="url(#flecha)"/>
+  <text x="255" y="262">pasa el servicio</text>
+  <path class="linea" d="M445 410 L445 485" marker-end="url(#flecha)"/>
+  <text x="455" y="453">pasa el servicio</text>
+  <path class="dependencia" d="M555 140 L700 140" marker-end="url(#flechaAzul)"/>
+  <text x="588" y="126">depende de interfaz</text>
+  <path class="dependencia" d="M735 275 L735 190" marker-end="url(#flechaAzul)"/>
+  <path class="dependencia" d="M915 275 L915 190" marker-end="url(#flechaAzul)"/>
+  <path class="dependencia" d="M335 535 C295 535 295 165 335 165" marker-end="url(#flechaAzul)"/>
+  <text x="565" y="493">usa por interfaz</text>
+
+  <text class="titulo" x="30" y="690">Ataques alternados — Static Factory Method integrado al juego</text>
+  <rect class="caja" x="45" y="735" width="260" height="190" rx="8"/>
+  <text x="63" y="763" font-weight="bold">PanelJuego</text>
+  <text x="63" y="792">- ataquesJefe: List&lt;AtaqueJefe&gt;</text>
+  <text x="63" y="819">- proyectilesJefe</text>
+  <text x="63" y="846">+ actualiza y dibuja proyectiles</text>
+  <text x="63" y="873">+ reinicia la secuencia</text>
+  <text x="63" y="900">usa Jefe y Jugador existentes</text>
+
+  <rect class="caja" x="405" y="720" width="420" height="240" rx="8"/>
+  <text x="423" y="748" font-weight="bold">«final» AtaqueJefe</text>
+  <text x="423" y="776">- tipo: TipoAtaque</text>
+  <text x="423" y="801">- cantidadProyectiles, dano: int</text>
+  <text x="423" y="826">- velocidad, anguloSeparacion: double</text>
+  <text x="423" y="851">- preparacionMs: long</text>
+  <text x="423" y="876">- constructor privado</text>
+  <text x="423" y="904">+ rafaga(...): AtaqueJefe</text>
+  <text x="423" y="929">+ anillo(...): AtaqueJefe  + disparoCargado(...)</text>
+
+  <rect class="interfaz" x="945" y="750" width="250" height="125" rx="8"/>
+  <text x="963" y="779" font-weight="bold">«enum» TipoAtaque</text>
+  <text x="963" y="809">RAFAGA</text>
+  <text x="963" y="834">ANILLO</text>
+  <text x="963" y="859">DISPARO_CARGADO</text>
+
+  <rect class="caja" x="45" y="980" width="260" height="80" rx="8"/>
+  <text x="63" y="1009" font-weight="bold">DemoStaticFactory</text>
+  <text x="63" y="1037">crea e imprime las variantes</text>
+
+  <rect class="caja" x="405" y="990" width="420" height="90" rx="8"/>
+  <text x="423" y="1019" font-weight="bold">ProyectilJefe (clase interna de PanelJuego)</text>
+  <text x="423" y="1048">posición, velocidad X/Y y daño; avanza con dt</text>
+  <text x="423" y="1073">colisiona con el jugador y sale del área de juego</text>
+
+  <path class="dependencia" d="M305 790 L405 790" marker-end="url(#flechaAzul)"/>
+  <text x="307" y="778">crea ataques</text>
+  <path class="dependencia" d="M825 812 L945 812" marker-end="url(#flechaAzul)"/>
+  <text x="837" y="799">usa tipo</text>
+  <path class="dependencia" d="M305 1015 C350 1015 360 930 405 930" marker-end="url(#flechaAzul)"/>
+  <text x="308" y="1000">usa métodos estáticos</text>
+  <path class="linea" d="M305 880 C355 880 355 1035 405 1035" marker-end="url(#flecha)"/>
+  <text x="310" y="915">actualiza/renderiza</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#344563"/>
+    </marker>
+    <marker id="flechaAzul" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1769aa"/>
+    </marker>
+  </defs>
+</svg>
