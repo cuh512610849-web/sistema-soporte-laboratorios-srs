@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="650" viewBox="0 0 1040 650">
+  <style>
+    text { font-family: Arial, sans-serif; fill: #172033; font-size: 15px; }
+    .titulo { font-size: 23px; font-weight: bold; }
+    .caja { fill: #f7f9fc; stroke: #344563; stroke-width: 2; }
+    .interfaz { fill: #eef6ff; stroke: #1769aa; stroke-width: 2; }
+    .nota { fill: #fff8df; stroke: #b98500; stroke-width: 1.5; }
+    .linea { stroke: #344563; stroke-width: 2; fill: none; }
+    .dependencia { stroke: #1769aa; stroke-width: 2; stroke-dasharray: 7 5; fill: none; }
+  </style>
+  <text class="titulo" x="30" y="38">Récords de jefes — inyección de dependencias</text>
+
+  <rect class="caja" x="40" y="105" width="205" height="100" rx="8"/>
+  <text x="58" y="132" font-weight="bold">Principal</text>
+  <text x="58" y="158">main()</text>
+  <text x="58" y="183">compone las dependencias</text>
+
+  <rect class="caja" x="335" y="85" width="220" height="115" rx="8"/>
+  <text x="353" y="112" font-weight="bold">ServicioRecords</text>
+  <text x="353" y="140">- almacen: AlmacenRecords</text>
+  <text x="353" y="167">+ registrarVictoria(jefe, ms)</text>
+
+  <rect class="interfaz" x="700" y="70" width="285" height="120" rx="8"/>
+  <text x="718" y="97" font-weight="bold">«interfaz» AlmacenRecords</text>
+  <text x="718" y="126">+ leerMejorTiempo(jefe): OptionalLong</text>
+  <text x="718" y="155">+ guardarMejorTiempo(jefe, ms): void</text>
+
+  <rect class="caja" x="660" y="275" width="190" height="100" rx="8"/>
+  <text x="678" y="303" font-weight="bold">AlmacenRecordsArchivo</text>
+  <text x="678" y="331">Properties en UTF-8</text>
+  <text x="678" y="355">Path inyectado</text>
+
+  <rect class="caja" x="865" y="275" width="150" height="100" rx="8"/>
+  <text x="883" y="303" font-weight="bold">AlmacenRecordsMemoria</text>
+  <text x="883" y="331">implementa interfaz</text>
+  <text x="883" y="355">Map</text>
+
+  <rect class="caja" x="335" y="300" width="220" height="110" rx="8"/>
+  <text x="353" y="328" font-weight="bold">VentanaJuego</text>
+  <text x="353" y="356">recibe ServicioRecords</text>
+  <text x="353" y="383">lo pasa al panel</text>
+
+  <rect class="caja" x="335" y="485" width="220" height="110" rx="8"/>
+  <text x="353" y="513" font-weight="bold">PanelJuego</text>
+  <text x="353" y="541">usa ServicioRecords</text>
+  <text x="353" y="568">mide y registra la victoria</text>
+
+  <rect class="nota" x="40" y="310" width="220" height="90" rx="8"/>
+  <text x="58" y="339">DemoInyeccion ejecuta</text>
+  <text x="58" y="365">el mismo caso con ambas</text>
+  <text x="58" y="389">implementaciones concretas.</text>
+
+  <path class="linea" d="M245 155 L335 145" marker-end="url(#flecha)"/>
+  <text x="258" y="130">crea + inyecta</text>
+  <path class="linea" d="M245 174 C285 230 290 332 335 350" marker-end="url(#flecha)"/>
+  <text x="255" y="262">pasa el servicio</text>
+  <path class="linea" d="M445 410 L445 485" marker-end="url(#flecha)"/>
+  <text x="455" y="453">pasa el servicio</text>
+  <path class="dependencia" d="M555 140 L700 140" marker-end="url(#flechaAzul)"/>
+  <text x="588" y="126">depende de interfaz</text>
+  <path class="dependencia" d="M735 275 L735 190" marker-end="url(#flechaAzul)"/>
+  <path class="dependencia" d="M915 275 L915 190" marker-end="url(#flechaAzul)"/>
+  <path class="dependencia" d="M335 535 C295 535 295 165 335 165" marker-end="url(#flechaAzul)"/>
+  <text x="565" y="493">usa por interfaz</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#344563"/>
+    </marker>
+    <marker id="flechaAzul" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1769aa"/>
+    </marker>
+  </defs>
+</svg>

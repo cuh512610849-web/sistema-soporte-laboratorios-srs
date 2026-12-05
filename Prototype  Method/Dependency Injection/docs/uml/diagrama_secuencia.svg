@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700">
+  <style>
+    text { font-family: Arial, sans-serif; fill: #172033; font-size: 15px; }
+    .titulo { font-size: 23px; font-weight: bold; }
+    .actor { fill: #eef6ff; stroke: #1769aa; stroke-width: 2; }
+    .linea { stroke: #72809a; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .mensaje { stroke: #344563; stroke-width: 2; fill: none; }
+    .respuesta { stroke: #1769aa; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+    .nota { fill: #fff8df; stroke: #b98500; stroke-width: 1.5; }
+  </style>
+  <text class="titulo" x="30" y="38">Secuencia: victoria y comparación del récord</text>
+
+  <rect class="actor" x="35" y="70" width="145" height="55" rx="8"/>
+  <text x="57" y="103">Principal</text>
+  <rect class="actor" x="235" y="70" width="160" height="55" rx="8"/>
+  <text x="257" y="103">PanelJuego</text>
+  <rect class="actor" x="470" y="70" width="175" height="55" rx="8"/>
+  <text x="488" y="103">ServicioRecords</text>
+  <rect class="actor" x="720" y="70" width="185" height="55" rx="8"/>
+  <text x="737" y="103">AlmacenRecords</text>
+  <rect class="actor" x="970" y="70" width="130" height="55" rx="8"/>
+  <text x="984" y="103">Properties</text>
+
+  <path class="linea" d="M107 125 L107 650"/>
+  <path class="linea" d="M315 125 L315 650"/>
+  <path class="linea" d="M557 125 L557 650"/>
+  <path class="linea" d="M812 125 L812 650"/>
+  <path class="linea" d="M1035 125 L1035 650"/>
+
+  <path class="mensaje" d="M107 165 L315 165" marker-end="url(#flecha)"/>
+  <text x="125" y="153">inyecta servicio al iniciar</text>
+  <path class="mensaje" d="M315 225 L315 260"/>
+  <text x="327" y="239">inicia cronómetro monotónico</text>
+  <path class="mensaje" d="M315 300 L315 335"/>
+  <text x="327" y="319">golpe final: jefe queda sin vida</text>
+  <path class="mensaje" d="M315 365 L557 365" marker-end="url(#flecha)"/>
+  <text x="332" y="352">registrarVictoria(nombre, ms)</text>
+  <path class="mensaje" d="M557 410 L812 410" marker-end="url(#flecha)"/>
+  <text x="573" y="397">leerMejorTiempo(nombre)</text>
+  <path class="mensaje" d="M812 450 L1035 450" marker-end="url(#flecha)"/>
+  <text x="828" y="437">carga propiedades UTF-8</text>
+  <path class="respuesta" d="M1035 480 L812 480" marker-end="url(#flechaAzul)"/>
+  <text x="840" y="469">tiempo previo / vacío</text>
+
+  <rect class="nota" x="470" y="505" width="415" height="112" rx="8"/>
+  <text x="490" y="532">Alternativa: no existe récord o ms &lt; mejor tiempo.</text>
+  <text x="490" y="561">Servicio -> Almacén: guardarMejorTiempo(nombre, ms).</text>
+  <text x="490" y="590">Se devuelve true y se muestra «¡Nuevo récord!»;</text>
+  <text x="490" y="613">si no mejora, se conserva el registro y devuelve false.</text>
+  <path class="respuesta" d="M557 630 L315 630" marker-end="url(#flechaAzul)"/>
+  <text x="328" y="619">resultado; una sola comparación por victoria</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#344563"/>
+    </marker>
+    <marker id="flechaAzul" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1769aa"/>
+    </marker>
+  </defs>
+</svg>
