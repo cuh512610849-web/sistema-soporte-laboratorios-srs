@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620">
+  <rect width="960" height="620" fill="#ffffff"/>
+  <style>
+    .t{font-family:Arial,sans-serif;font-size:16px;fill:#172033}
+    .title{font-family:Arial,sans-serif;font-size:24px;font-weight:bold;fill:#172033}
+    .box{fill:#f7f9fc;stroke:#344563;stroke-width:2}
+    .dto{fill:#e8f8ef;stroke:#198754;stroke-width:2}
+    .ui{fill:#eef6ff;stroke:#1769aa;stroke-width:2}
+    .arrow{stroke:#344563;stroke-width:2;fill:none}
+  </style>
+  <text x="40" y="42" class="title">Diagrama de clases — patrón DTO del perfil Boss Rush</text>
+  <rect x="40" y="85" width="240" height="190" rx="10" class="box"/>
+  <text x="58" y="115" class="t" font-weight="bold">JugadorCazador «Entidad»</text>
+  <text x="58" y="145" class="t">- nombre: String</text><text x="58" y="168" class="t">- correo: String</text>
+  <text x="58" y="191" class="t">- rango: String</text><text x="58" y="214" class="t">- jefesDerrotados: int</text>
+  <text x="58" y="237" class="t">- mejorTiempoMs: Long</text><text x="58" y="260" class="t">- datos internos sensibles</text>
+  <rect x="360" y="85" width="240" height="150" rx="10" class="dto"/>
+  <text x="378" y="115" class="t" font-weight="bold">PerfilCazadorDto «DTO»</text>
+  <text x="378" y="145" class="t">+ nombre</text><text x="378" y="168" class="t">+ correo</text>
+  <text x="378" y="191" class="t">+ rango</text><text x="378" y="214" class="t">+ jefesDerrotados</text>
+  <text x="378" y="237" class="t">+ mejorTiempoMs</text>
+  <rect x="680" y="85" width="240" height="150" rx="10" class="box"/>
+  <text x="698" y="115" class="t" font-weight="bold">MapeadorPerfilCazador</text>
+  <text x="698" y="150" class="t">+ aDto(entidad): Dto</text>
+  <text x="698" y="180" class="t">Selecciona campos públicos</text><text x="698" y="205" class="t">Omite datos internos</text>
+  <path d="M280 160 L360 160" class="arrow" marker-end="url(#f)"/>
+  <text x="292" y="148" class="t" font-size="13">convierte</text>
+  <path d="M600 160 L680 160" class="arrow" marker-end="url(#f)"/>
+  <text x="616" y="148" class="t" font-size="13">usa</text>
+  <rect x="200" y="355" width="280" height="170" rx="10" class="box"/>
+  <text x="218" y="385" class="t" font-weight="bold">ServicioPerfilCazador «Negocio»</text>
+  <text x="218" y="420" class="t">- jugador: JugadorCazador</text>
+  <text x="218" y="450" class="t">+ consultarPerfil(): Dto</text>
+  <text x="218" y="480" class="t">+ registrarDerrotaYActualizarPerfil()</text>
+  <text x="218" y="510" class="t">coordinación del caso de uso</text>
+  <rect x="560" y="355" width="300" height="170" rx="10" class="ui"/>
+  <text x="578" y="385" class="t" font-weight="bold">InterfazPerfilCazador «Cliente»</text>
+  <text x="578" y="420" class="t">+ mostrar(dto)</text>
+  <text x="578" y="450" class="t">+ aJson(dto): String</text>
+  <text x="578" y="480" class="t">Ficha Swing / consola</text>
+  <defs>
+    <marker id="f" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#344563"/>
+    </marker>
+  </defs>
+  <text x="578" y="510" class="t">Solo conoce el DTO</text>
+  <path d="M160 275 L280 355" class="arrow" marker-end="url(#f)"/>
+  <text x="172" y="320" class="t" font-size="13">posee</text>
+  <path d="M480 440 L560 440" class="arrow" marker-end="url(#f)"/>
+  <text x="493" y="428" class="t" font-size="13">entrega</text>
+  <defs><marker id="f" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#344563"/></marker></defs>
+</svg>
