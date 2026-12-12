@@ -18,6 +18,11 @@ import juego2d.presentacion.InterfazPerfilCazador;
 import juego2d.cliente.ClienteJuegoBossRush;
 import juego2d.fachada.ImplementacionFachadaRemotaUsuarios;
 import juego2d.simulacion.SimuladorRedComunicación;
+import juego2d.cliente.ClienteSalaProyeccion;
+import juego2d.fachada.FachadaSalaProyeccion;
+import juego2d.subsistemas.SubsistemaAudio;
+import juego2d.subsistemas.SubsistemaLuces;
+import juego2d.subsistemas.SubsistemaVideo;
 
 /**
  * Cliente principal que arranca la demostración o la ventana del juego.
@@ -52,6 +57,17 @@ public class Principal {
                     "cazador-boss-rush", "Jefe principal", 45000));
             System.exit(0);
         }
+        if (argumentos.length == 1 && "--cine".equals(argumentos[0])) {
+            FachadaSalaProyeccion fachada = new FachadaSalaProyeccion(
+                    new SubsistemaLuces(),
+                    new SubsistemaAudio(),
+                    new SubsistemaVideo());
+            ClienteSalaProyeccion cliente = new ClienteSalaProyeccion(fachada);
+            System.out.println("Demostración directa — Sala de Proyección:");
+            cliente.iniciarPelicula("Introducción del Jefe Principal");
+            cliente.finalizarPelicula();
+            System.exit(0);
+        }
         if (argumentos.length == 1 && "--demo".equals(argumentos[0])) {
             try {
                 DemostracionPrototype demostracion = new DemostracionPrototype(registro);
@@ -83,6 +99,7 @@ public class Principal {
         System.out.println("Bienvenido a Juego 2D — Prototype");
         System.out.println("Controles: A/D o flechas, Espacio/W/arriba salta, J/K golpean, R reinicia");
         System.out.println("F muestra u oculta el Expediente Remoto del Cazador mediante Remote Facade");
+        System.out.println("C inicia la proyección temática de la Sala de Proyección mediante Facade");
         System.out.println("1/2/3 crean enemigos, M modifica, V elimina, D demuestra, Esc sale");
     }
 }

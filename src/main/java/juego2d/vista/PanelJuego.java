@@ -30,6 +30,11 @@ import juego2d.cliente.ClienteJuegoBossRush;
 import juego2d.fachada.ImplementacionFachadaRemotaUsuarios;
 import juego2d.modelo.ExpedienteRemotoCazador;
 import juego2d.simulacion.SimuladorRedComunicación;
+import juego2d.cliente.ClienteSalaProyeccion;
+import juego2d.fachada.FachadaSalaProyeccion;
+import juego2d.subsistemas.SubsistemaAudio;
+import juego2d.subsistemas.SubsistemaLuces;
+import juego2d.subsistemas.SubsistemaVideo;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -65,6 +70,8 @@ public class PanelJuego extends JPanel {
     private final ServicioRecords servicioRecords;
     private final ProveedorPatronDefinitivo proveedorPatronDefinitivo;
     private final ClienteJuegoBossRush clienteRemoto;
+    private final ClienteSalaProyeccion clienteSala;
+    private boolean salaProyeccionActiva;
     private ExpedienteRemotoCazador expedienteRemoto;
     private boolean mostrandoPerfilCazador;
     private final List<Enemigo> enemigos = new ArrayList<>();
@@ -130,6 +137,11 @@ public class PanelJuego extends JPanel {
         this.clienteRemoto = new ClienteJuegoBossRush(
                 new ImplementacionFachadaRemotaUsuarios(
                         new SimuladorRedComunicación(70, true)));
+        this.clienteSala = new ClienteSalaProyeccion(
+                new FachadaSalaProyeccion(
+                        new SubsistemaLuces(),
+                        new SubsistemaAudio(),
+                        new SubsistemaVideo()));
         this.expedienteRemoto = clienteRemoto.consultarExpediente("cazador-boss-rush");
         Enemigo movimientoJefe = registro.crear("pesado");
         double xInicialJefe = (escenario.getAncho() - movimientoJefe.getAncho()) / 2.0;
@@ -190,6 +202,14 @@ public class PanelJuego extends JPanel {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent evento) {
                 controlarAccion(KeyEvent.VK_F);
+            }
+        });
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_C, 0), "abrir-sala-proyeccion");
+        getActionMap().put("abrir-sala-proyeccion", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                controlarAccion(KeyEvent.VK_C);
             }
         });
         for (int codigoTecla : new int[]{KeyEvent.VK_M, KeyEvent.VK_V, KeyEvent.VK_D}) {
@@ -272,6 +292,7 @@ public class PanelJuego extends JPanel {
                 case KeyEvent.VK_2 -> seleccionarDificultad("normal");
                 case KeyEvent.VK_3 -> seleccionarDificultad("dificil");
                 case KeyEvent.VK_F -> alternarPerfilCazador();
+                case KeyEvent.VK_C -> alternarSalaProyeccion("Introducción del Jefe Principal");
                 default -> { }
             }
             return;
@@ -280,6 +301,7 @@ public class PanelJuego extends JPanel {
             case KeyEvent.VK_R -> reiniciarCombate();
             case KeyEvent.VK_P -> alternarPausa();
             case KeyEvent.VK_F -> alternarPerfilCazador();
+            case KeyEvent.VK_C -> alternarSalaProyeccion("Cinemática del Jefe Principal");
             case KeyEvent.VK_1 -> crearEnemigo("merodeador");
             case KeyEvent.VK_2 -> crearEnemigo("veloz");
             case KeyEvent.VK_3 -> crearEnemigo("pesado");
@@ -373,6 +395,7 @@ public class PanelJuego extends JPanel {
         if (dificultadActiva == null) {
             return;
         }
+        finalizarSalaProyeccion();
         jugador.reiniciar();
         jefePrincipal.reiniciar();
         invocadorEcos.reiniciar();
@@ -408,6 +431,31 @@ public class PanelJuego extends JPanel {
                 + expedienteRemotoAJson(expedienteRemoto));
         System.out.println("Datos internos omitidos: contraseña, hash y estado privado");
         repaint();
+    }
+
+    private void alternarSalaProyeccion(String titulo) {
+        if (salaProyeccionActiva) {
+            finalizarSalaProyeccion();
+        } else {
+            iniciarSalaProyeccion(titulo);
+        }
+    }
+
+    private void iniciarSalaProyeccion(String titulo) {
+        if (salaProyeccionActiva) {
+            return;
+        }
+        System.out.println("Acción del cliente del Boss Rush: abrir Sala de Proyección");
+        clienteSala.iniciarPelicula(titulo);
+        salaProyeccionActiva = true;
+    }
+
+    private void finalizarSalaProyeccion() {
+        if (!salaProyeccionActiva) {
+            return;
+        }
+        clienteSala.finalizarPelicula();
+        salaProyeccionActiva = false;
     }
 
     private void aplicarAtaquesDeContacto(Jefe atacante) {
@@ -685,6 +733,7 @@ public class PanelJuego extends JPanel {
         tiempoFinalMs = Math.max(1, obtenerTiempoCombateMs());
         expedienteRemoto = clienteRemoto.registrarDerrota(
                 "cazador-boss-rush", jefePrincipal.getNombre(), tiempoFinalMs);
+        iniciarSalaProyeccion("Victoria sobre " + jefePrincipal.getNombre());
         System.out.println("Expediente remoto actualizado tras la victoria:");
         System.out.println(expedienteRemotoAJson(expedienteRemoto));
         try {

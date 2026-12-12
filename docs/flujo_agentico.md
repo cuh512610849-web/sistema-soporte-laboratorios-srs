@@ -2,69 +2,66 @@
 
 ## Objetivo
 
-Integrar de forma modular el patrón Remote Facade en el juego Boss Rush, conservar
-la jugabilidad existente y demostrar latencia, fallo temporal y recuperación local.
+Integrar de forma limpia y modular el patrón estructural Facade en el repositorio
+Java/Swing Boss Rush, incluyendo el caso de cine en casa y una Sala de Proyección
+temática totalmente jugable de principio a fin.
 
 ## Entradas
 
-- Repositorio Java/Maven con Boss Rush Swing.
-- Mecánica, controles y sistema de récords existentes.
-- Implementación DTO previa que debía conservarse sin romper compatibilidad.
-- Criterios obligatorios de código español, grano grueso, grano fino, simulación,
-  documentación UML SVG y ejecución local.
+- Repositorio Maven existente y mecánica Boss Rush funcional.
+- Controles, modelos, motor físico, prototipos y sistema de récords existentes.
+- Integración previa de Remote Facade que debía conservarse.
+- Criterio obligatorio de nombres y mensajes en español.
+- Requisitos de UML SVG y documentación obligatoria.
 
 ## Pasos seguidos
 
-1. Se inspeccionaron `pom.xml`, `Principal`, `PanelJuego`, el modelo de jugador,
-   las pruebas JUnit y los archivos UML anteriores.
-2. Se identificaron los puntos de apertura del menú, la consulta con `F` y la derrota
-   en `registrarVictoria`.
-3. Se creó el contrato único `FachadaRemotaUsuarios`.
-4. Se implementaron `ServicioIdentidadUsuario`, `ServicioEstadisticasBossRush` y
-   `ServicioElegibilidadTorneo`.
-5. Se creó `ImplementacionFachadaRemotaUsuarios` para coordinar los servicios.
-6. Se creó `SimuladorRedComunicación` con latencia y fallo temporal de elegibilidad.
-7. Se creó `ExpedienteRemotoCazador` y sus registros relacionados como respuesta de grano grueso.
-8. Se creó `ClienteJuegoBossRush`, restringido a la interfaz remota.
-9. Se integró el cliente en `PanelJuego` sin cambiar el motor, las físicas ni los controles.
-10. Se añadió el modo `--remoto` para demostrar el flujo sin entorno gráfico.
-11. Se añadieron pruebas JUnit de consolidación, latencia y reintento.
-12. Se reemplazó la documentación DTO por documentación Remote Facade.
-13. Se reemplazaron los diagramas SVG anteriores por diagramas de clases y secuencia Remote Facade.
+1. Se inspeccionaron `pom.xml`, el punto de entrada, `PanelJuego`, el cliente remoto
+   y la documentación existente.
+2. Se identificaron los puntos de entrada del menú, el combate y la victoria.
+3. Se creó `SubsistemaLuces` con encendido, atenuación y apagado independientes.
+4. Se creó `SubsistemaAudio` con configuración, volumen y detención independientes.
+5. Se creó `SubsistemaVideo` con carga, reproducción, detención y apagado independientes.
+6. Se creó `FachadaSalaProyeccion` para iniciar y finalizar toda la proyección.
+7. Se creó `ClienteSalaProyeccion`; el cliente solo llama métodos simples de fachada.
+8. Se integró `C` en el menú y el combate, además de una proyección automática al vencer.
+9. Se añadió `--cine` como demostración directa sin entorno gráfico.
+10. Se añadieron pruebas JUnit para inicio, cierre y validación de títulos.
+11. Se reemplazó el README y se generaron los diagramas SVG requeridos.
+12. Se ejecutaron compilación, pruebas y demostraciones de consola.
 
 ## Agentes y herramientas utilizadas
 
-- GitHub Copilot en VS Code realizó análisis del repositorio, implementación Java,
-  integración Swing, generación de pruebas y documentación asistida.
-- Herramientas de lectura y edición de VS Code inspeccionaron y modificaron archivos.
-- Maven compiló y ejecutó las pruebas JUnit.
-- Java 17 confirmó la compatibilidad del código mediante el release configurado.
-- Java/Swing se utilizó para conservar y verificar la aplicación gráfica.
+- GitHub Copilot en VS Code: análisis, diseño, modificación Java, integración Swing,
+  pruebas, documentación y generación UML.
+- Herramientas de búsqueda y lectura de VS Code: inspección de archivos Java.
+- PowerShell: revisión del estado Git y ejecución de Maven/Java.
+- Apache Maven: compilación y pruebas JUnit.
+- Java 17 y Swing: ejecución y validación de la aplicación gráfica.
 
 ## Archivos creados o modificados
 
-- `src/main/java/juego2d/cliente/ClienteJuegoBossRush.java`
-- `src/main/java/juego2d/fachada/`
-- `src/main/java/juego2d/servicios/`
-- `src/main/java/juego2d/modelo/`
-- `src/main/java/juego2d/simulacion/SimuladorRedComunicación.java`
-- `src/main/java/juego2d/vista/PanelJuego.java`
+- `src/main/java/juego2d/subsistemas/`
+- `src/main/java/juego2d/fachada/FachadaSalaProyeccion.java`
+- `src/main/java/juego2d/cliente/ClienteSalaProyeccion.java`
 - `src/main/java/juego2d/Principal.java`
-- `src/test/java/juego2d/fachada/FachadaRemotaUsuariosTest.java`
+- `src/main/java/juego2d/vista/PanelJuego.java`
+- `src/test/java/juego2d/fachada/FachadaSalaProyeccionTest.java`
 - `README.md`
-- `docs/uml/diagrama_clases_remote_facade.svg`
-- `docs/uml/diagrama_secuencia_remote_facade.svg`
+- `docs/uml/diagrama_clases_facade.svg`
+- `docs/uml/diagrama_secuencia_facade.svg`
 - `docs/flujo_agentico.md`
 
 ## Validación humana realizada
 
-La validación humana consiste en revisar el panel, compilar con Maven, ejecutar las pruebas,
-abrir el modo `--remoto`, iniciar Swing y completar una victoria. Deben verificarse:
+La revisión humana debe comprobar como mínimo:
 
-- Compilación sin errores.
-- Las 48 pruebas JUnit aprobadas.
-- La consulta con `F` muestra cuenta, rango, historial, sanciones y elegibilidad.
-- El fallo temporal produce un reintento visible en consola.
-- Una victoria actualiza el expediente y continúa el juego.
-- Los controles y la física anteriores siguen funcionando.
-- Las credenciales y datos sensibles internos no aparecen en la respuesta remota.
+- `mvn clean test` termina sin errores y todas las pruebas pasan.
+- `mvn package` genera el JAR ejecutable.
+- `--cine` muestra el orden exacto 1 a 6 y el resultado final.
+- El juego Swing permite seleccionar dificultad y atacar al jefe.
+- `C` inicia y finaliza la Sala de Proyección.
+- La derrota del jefe activa la proyección de victoria.
+- `R` reinicia el combate y libera una proyección activa.
+- Ningún cliente llama directamente métodos de `SubsistemaLuces`,
+  `SubsistemaAudio` o `SubsistemaVideo`.
