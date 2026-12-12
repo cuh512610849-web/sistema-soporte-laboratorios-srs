@@ -1,6 +1,9 @@
 package juego2d;
 
 import juego2d.demo.DemostracionPrototype;
+import juego2d.inyeccion.AlmacenRecordsArchivo;
+import juego2d.inyeccion.ServicioRecords;
+import juego2d.inicializaciondiferida.ProveedorPatronDefinitivo;
 import juego2d.prototipo.CatalogoEnemigos;
 import juego2d.prototipo.RegistroPrototipos;
 import juego2d.vista.VentanaJuego;
@@ -8,6 +11,13 @@ import juego2d.vista.VentanaJuego;
 import javax.swing.SwingUtilities;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import juego2d.aplicacion.servicio.ServicioPerfilCazador;
+import juego2d.dominio.entidades.JugadorCazador;
+import juego2d.presentacion.InterfazPerfilCazador;
+import juego2d.cliente.ClienteJuegoBossRush;
+import juego2d.fachada.ImplementacionFachadaRemotaUsuarios;
+import juego2d.simulacion.SimuladorRedComunicación;
 
 /**
  * Cliente principal que arranca la demostración o la ventana del juego.
@@ -23,6 +33,25 @@ public class Principal {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
         imprimirBienvenida();
         RegistroPrototipos registro = CatalogoEnemigos.crearRegistroInicial();
+        if (argumentos.length == 1 && "--perfil".equals(argumentos[0])) {
+            JugadorCazador jugadorPerfil = new JugadorCazador(
+                    "Cazador Boss Rush", "cazador@bossrush.local", "Aspirante");
+            ServicioPerfilCazador servicioPerfil = new ServicioPerfilCazador(jugadorPerfil);
+            new InterfazPerfilCazador().mostrar(servicioPerfil.consultarPerfil());
+            System.out.println("Campos sensibles omitidos: contraseña, hash, semilla interna y estado privado");
+            System.exit(0);
+        }
+        if (argumentos.length == 1 && "--remoto".equals(argumentos[0])) {
+            ClienteJuegoBossRush cliente = new ClienteJuegoBossRush(
+                    new ImplementacionFachadaRemotaUsuarios(
+                            new SimuladorRedComunicación(50, true)));
+            System.out.println("Consulta remota de grano grueso:");
+            System.out.println(cliente.consultarExpediente("cazador-boss-rush"));
+            System.out.println("Victoria remota:");
+            System.out.println(cliente.registrarDerrota(
+                    "cazador-boss-rush", "Jefe principal", 45000));
+            System.exit(0);
+        }
         if (argumentos.length == 1 && "--demo".equals(argumentos[0])) {
             try {
                 DemostracionPrototype demostracion = new DemostracionPrototype(registro);
@@ -41,13 +70,19 @@ public class Principal {
             System.exit(1);
         }
         new DemostracionPrototype(registro).ejecutar();
-        SwingUtilities.invokeLater(() -> new VentanaJuego(registro).mostrar());
+        ServicioRecords servicioRecords = new ServicioRecords(
+                new AlmacenRecordsArchivo(Path.of("records.properties")));
+        ProveedorPatronDefinitivo proveedorPatronDefinitivo =
+                new ProveedorPatronDefinitivo();
+        SwingUtilities.invokeLater(() -> new VentanaJuego(
+                registro, servicioRecords, proveedorPatronDefinitivo).mostrar());
     }
 
     /** Imprime el mensaje de bienvenida y los controles disponibles. */
     private static void imprimirBienvenida() {
         System.out.println("Bienvenido a Juego 2D — Prototype");
-        System.out.println("Controles: A/D o flechas, Espacio/W/arriba para saltar, R reinicia");
+        System.out.println("Controles: A/D o flechas, Espacio/W/arriba salta, J/K golpean, R reinicia");
+        System.out.println("F muestra u oculta el Expediente Remoto del Cazador mediante Remote Facade");
         System.out.println("1/2/3 crean enemigos, M modifica, V elimina, D demuestra, Esc sale");
     }
 }

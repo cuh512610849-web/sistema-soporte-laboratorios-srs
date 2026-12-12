@@ -13,6 +13,8 @@ public class ControlTeclado extends KeyAdapter {
     private final Set<Integer> teclas = ConcurrentHashMap.newKeySet();
     private final Set<Integer> saltosPendientes = ConcurrentHashMap.newKeySet();
     private final Set<Integer> teclasDeSaltoPresionadas = ConcurrentHashMap.newKeySet();
+    private final Set<Integer> ataquesPendientes = ConcurrentHashMap.newKeySet();
+    private final Set<Integer> teclasDeAtaquePresionadas = ConcurrentHashMap.newKeySet();
 
     /** Registra una tecla presionada y marca su salto si corresponde. */
     @Override
@@ -24,6 +26,11 @@ public class ControlTeclado extends KeyAdapter {
                 saltosPendientes.add(codigo);
             }
         }
+        if (codigo == KeyEvent.VK_J || codigo == KeyEvent.VK_K) {
+            if (teclasDeAtaquePresionadas.add(codigo)) {
+                ataquesPendientes.add(codigo);
+            }
+        }
     }
 
     /** Libera una tecla al soltarla. */
@@ -33,6 +40,9 @@ public class ControlTeclado extends KeyAdapter {
         int codigo = evento.getKeyCode();
         if (codigo == KeyEvent.VK_SPACE || codigo == KeyEvent.VK_W || codigo == KeyEvent.VK_UP) {
             teclasDeSaltoPresionadas.remove(codigo);
+        }
+        if (codigo == KeyEvent.VK_J || codigo == KeyEvent.VK_K) {
+            teclasDeAtaquePresionadas.remove(codigo);
         }
     }
 
@@ -55,6 +65,14 @@ public class ControlTeclado extends KeyAdapter {
         if (saltosPendientes.isEmpty()) return false;
         Integer salto = saltosPendientes.iterator().next();
         saltosPendientes.remove(salto);
+        return true;
+    }
+
+    /** Consume un ataque pendiente, una vez por pulsación de J o K. */
+    public boolean consumirAtaque() {
+        if (ataquesPendientes.isEmpty()) return false;
+        Integer ataque = ataquesPendientes.iterator().next();
+        ataquesPendientes.remove(ataque);
         return true;
     }
 }

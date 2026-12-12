@@ -1,6 +1,8 @@
 package juego2d.vista;
 
 import juego2d.prototipo.RegistroPrototipos;
+import juego2d.inyeccion.ServicioRecords;
+import juego2d.inicializaciondiferida.ProveedorPatronDefinitivo;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import java.awt.event.KeyEvent;
@@ -14,12 +16,14 @@ public class VentanaJuego extends JFrame {
     /**
      * Crea la ventana y configura su panel de juego.
      */
-    public VentanaJuego(RegistroPrototipos registro) {
+    public VentanaJuego(RegistroPrototipos registro, ServicioRecords servicioRecords,
+                        ProveedorPatronDefinitivo proveedorPatronDefinitivo) {
         super("Juego 2D — Prototype");
-        if (registro == null) {
-            throw new IllegalArgumentException("El registro no puede ser nulo");
+        if (registro == null || servicioRecords == null || proveedorPatronDefinitivo == null) {
+            throw new IllegalArgumentException(
+                    "El registro, el servicio de récords y el proveedor no pueden ser nulos");
         }
-        PanelJuego panel = new PanelJuego(registro);
+        PanelJuego panel = new PanelJuego(registro, servicioRecords, proveedorPatronDefinitivo);
         setContentPane(panel);
         setSize(960, 540);
         setResizable(false);
